@@ -1,0 +1,69 @@
+# English B1 UK — speaking & listening test simulator
+
+Practice simulator for **PTE Home B1**, the UK English test for British citizenship. Full timed mock
+tests and per-task practice, with British audio, real microphone recording, pronunciation scoring
+(Azure Speech) and examiner-style content feedback (an LLM).
+
+Independent practice tool. Not affiliated with Pearson. All questions are original.
+
+- What and why: [docs/PRD.md](docs/PRD.md)
+- How it works: [docs/architecture.md](docs/architecture.md)
+
+## Stack
+Cloudflare Worker with static assets · D1 (results) · KV (cached audio) · Workers AI (fallback marker) ·
+Azure AI Speech (British TTS, speech-to-text, pronunciation assessment) · vanilla JS front end (no build step).
+
+## Set up (one time)
+
+### 1. Azure Speech (free tier)
+1. In the Azure portal, create a **Speech** resource. Pricing tier **Free F0**, region **UK South**.
+2. Open **Keys and Endpoint**. Copy **Key 1** and the **Location/Region** (for example `uksouth`).
+
+### 2. Cloudflare
+The D1 database (`english-b1-uk`, with the `attempts` table) and the KV namespace (`english-b1-uk-audio`)
+already exist, and their ids are in `wrangler.jsonc`.
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → `arvindsoni2/English_B1_UK`.
+   Keep the default deploy command (`npx wrangler deploy`). Every merge to `main` then deploys.
+2. In the Worker → **Settings → Variables and Secrets**, add these as **Secrets**:
+
+| Name | Value |
+|---|---|
+| `ACCESS_CODE` | a family passcode (needed to use the site) |
+| `AZURE_SPEECH_KEY` | Key 1 from Azure |
+| `AZURE_SPEECH_REGION` | e.g. `uksouth` |
+| `ANTHROPIC_API_KEY` *or* `OPENCODE_API_KEY` | optional, see below |
+
+### 3. Content marking: pick one
+The Worker picks automatically: `ANTHROPIC_API_KEY`, then `OPENCODE_API_KEY`, then Workers AI.
+
+| Option | What you set | Notes |
+|---|---|---|
+| Claude API | `ANTHROPIC_API_KEY` (from console.anthropic.com) | Best feedback. Default model `claude-sonnet-5-5`. A chat subscription login can't be used by a server; it needs a Console API key. Max, Ultra and Team plans include monthly API credits for a key from the linked Console organisation. |
+| OpenCode Go | `OPENCODE_API_KEY` and the variable `MARK_MODEL` (a Go model id) | Uses `https://opencode.ai/zen/go/v1`. |
+| Workers AI | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with `MARK_MODEL`. |
+
+## Local development
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # fill in keys
+npx wrangler d1 migrations apply english-b1-uk --local
+npm run dev                       # http://localhost:8787
+```
+
+## Tests
+Mock mode (`MOCK=1`) fakes Azure and the marker, so the whole flow runs without keys.
+Chrome plays a generated WAV as the microphone.
+```bash
+pip install playwright
+python3 tests/make_fake_mic.py
+npm run dev:mock                  # passcode "test"
+BASE=http://localhost:8787 python3 tests/e2e.py   # screenshots in tests/out/
+```
+
+## Costs
+Azure's free tier gives 5 audio hours a month of speech-to-text and pronunciation assessment, and
+0.5 million characters of neural text-to-speech. Prompt audio is generated once and cached in KV.
+A full mock sends roughly 7–12 minutes of speech, and free speech is sent twice (transcribe, then
+assess), so the free tier covers roughly 12–20 full mocks a month plus practice. Check the Azure portal
+for current limits.

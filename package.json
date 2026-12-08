@@ -1,0 +1,15 @@
+{
+  "name": "english-b1-uk",
+  "private": true,
+  "description": "Practice simulator for the UK B1 English speaking and listening test (PTE Home B1 format)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:mock": "wrangler dev --var MOCK:1 --var ACCESS_CODE:test",
+    "deploy": "wrangler deploy",
+    "test:e2e": "python3 tests/e2e.py"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

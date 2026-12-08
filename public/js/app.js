@@ -1,0 +1,435 @@
+(() => {
+'use strict';
+const B = window.BANK.mocks, $ = s => document.querySelector(s), NEXT = document.getElementById('bNext');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const VOICES = ['en-GB-SoniaNeural', 'en-GB-RyanNeural', 'en-GB-LibbyNeural', 'en-GB-ThomasNeural'];
+const SEC = { rs: 'Repeat Sentence', di: 'Describe Image', rt: 'Retell Story', la: 'Story: Listen and Answer' };
+const INSTR = {
+  rs: 'You will hear a sentence. Repeat the sentence exactly as you hear it. You will hear the sentence only once.',
+  di: 'Look at the picture and describe it in detail. You have 25 seconds to study the picture and prepare. When the recording opens, you have 40 seconds to speak.',
+  rt: 'You will hear a short story. After listening, retell the story in your own words. You will have 30 seconds to speak.',
+  la: 'You will hear a short story, then three questions about it. Give a simple, short answer to each question. Often one word or a few words is enough.'
+};
+const MIC_SENTENCE = 'I am taking this test to show my English speaking and listening skills.';
+let ST = { azure: false, marker: 'none', mock: false };
+
+/* ---------------- API ---------------- */
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', ...opts });
+  if (r.status === 401) { showGate(); throw { code: 'passcode', message: 'Passcode needed' }; }
+  if (!r.ok) { let m = 'Error ' + r.status; try { m = (await r.json()).error || m; } catch (e) {} throw { code: r.status, message: m }; }
+  return (r.headers.get('content-type') || '').includes('json') ? r.json() : r;
+}
+function showGate() { $('#gate').hidden = false; setTimeout(() => $('#gCode').focus(), 50); }
+$('#gForm').onsubmit = async e => {
+  e.preventDefault();
+  $('#gErr').textContent = '';
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ code: $('#gCode').value }) });
+  if (r.ok) { $('#gate').hidden = true; boot(); } else $('#gErr').textContent = 'That passcode is not right. Try again.';
+};
+
+/* ---------------- prompt audio ---------------- */
+const player = new Audio(); player.preload = 'auto';
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let bctx = null, unlocked = false;
+function unlock() {
+  if (unlocked) return; unlocked = true;
+  try { player.src = SILENT; const p = player.play(); if (p) p.catch(() => {}); } catch (e) {}
+  try { bctx = new (window.AudioContext || window.webkitAudioContext)(); bctx.resume(); } catch (e) {}
+}
+document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
+function beep() { try { const o = bctx.createOscillator(), g = bctx.createGain(); o.frequency.value = 880; g.gain.value = .12; o.connect(g).connect(bctx.destination); o.start(); o.stop(bctx.currentTime + .2); } catch (e) {} }
+const audioCache = new Map();
+function audioUrl(text, vi = 0) {
+  const v = VOICES[vi % 4], k = v + '|' + text;
+  if (!audioCache.has(k)) {
+    audioCache.set(k, (async () => {
+      if (!ST.azure && !ST.mock) throw new Error('no tts');
+      const r = await fetch('/api/tts?' + new URLSearchParams({ t: text, v }), { credentials: 'same-origin' });
+      if (!r.ok) throw new Error('tts ' + r.status);
+      return URL.createObjectURL(await r.blob());
+    })().catch(e => { audioCache.delete(k); throw e; }));
+  }
+  return audioCache.get(k);
+}
+const promptsOf = it => !it ? [] : it.t === 'rs' ? [[it.text, it.n]] : it.t === 'rt' ? [[it.text, it.n + 1]] : it.t === 'la' ? (it.q === 0 ? [[it.story, it.set], [it.qText, it.set + 2]] : [[it.qText, it.set + 2]]) : [];
+const preload = it => promptsOf(it).forEach(([t, v]) => audioUrl(t, v).catch(() => {}));
+let gbVoice = null;
+const pickV = () => { try { const v = speechSynthesis.getVoices(); gbVoice = v.find(x => x.lang === 'en-GB') || v.find(x => /^en/.test(x.lang)) || null; } catch (e) {} };
+if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
+function browserSay(text, rate) {
+  return new Promise((res, rej) => {
+    try { const u = new SpeechSynthesisUtterance(text); if (gbVoice) u.voice = gbVoice; u.lang = 'en-GB'; u.rate = rate; u.onend = () => res(); u.onerror = rej; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { rej(e); }
+  });
+}
+async function say(text, vi = 0, showOnFail = true, free = false) {
+  const rate = RUN ? RUN.rate : 1, R = free ? (p => p) : rs;
+  try {
+    const url = await R(audioUrl(text, vi));
+    await R(new Promise((res, rej) => {
+      player.onended = res; player.onerror = () => rej(new Error('play'));
+      player.src = url; player.playbackRate = rate;
+      const p = player.play(); if (p) p.catch(rej);
+    }));
+    return;
+  } catch (e) { if (e === SKIP) { stopAudio(); throw e; } }
+  if ('speechSynthesis' in window) {
+    try { await R(browserSay(text, rate)); return; } catch (e) { try { speechSynthesis.cancel(); } catch (_) {} if (e === SKIP) throw e; }
+  }
+  if (!showOnFail) return;
+  const f = document.createElement('div'); f.className = 'fallback'; f.textContent = 'Audio could not play here, so read this instead: ' + text;
+  $('#dCard').append(f); await wait(Math.max(3000, text.split(' ').length * 380)); f.remove();
+}
+function stopAudio() { try { player.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+const sayFree = (t, v) => say(t, v, false, true).catch(() => {});
+
+/* ---------------- flow control ---------------- */
+const SKIP = { skip: 1 }; let cur = null, RUN = null, clockIv = null;
+function newCur() { let r; const p = new Promise(x => r = x); cur = { skipped: false, p, onSkip: null, fire() { if (this.skipped) return; this.skipped = true; r(SKIP); this.onSkip && this.onSkip(); } }; return cur; }
+async function rs(pr) { const c = cur; if (!c) return pr; const v = await Promise.race([pr, c.p]); if (c.skipped) throw SKIP; return v; }
+const wait = ms => rs(new Promise(r => setTimeout(r, ms)));
+NEXT.onclick = () => { stopAudio(); cur && cur.fire(); };
+$('#bQuit').onclick = () => $('#dlg').showModal();
+$('#dlgStay').onclick = () => $('#dlg').close();
+$('#dlgLeave').onclick = () => { $('#dlg').close(); if (RUN) RUN.quit = true; stopAudio(); if (recFinish) recFinish('quit'); cur && cur.fire(); };
+
+/* ---------------- recording ---------------- */
+let recFinish = null;
+function record(maxSec, o = {}) {
+  return new Promise(resolve => {
+    const strict = RUN && RUN.mode === 'mock' && !o.check;
+    const box = document.createElement('div'); box.className = 'status rec';
+    box.innerHTML = `<div class="lab">Status</div><div class="val"><span class="dot"></span>Recording <span class="small" data-left></span></div><div class="track"><i></i></div><div class="meter" title="Microphone level"><b></b></div><p class="small" style="margin:8px 0 0" data-msg>Speak now.</p>`;
+    (o.host || $('#dCard')).append(box);
+    if (!Mic.ready) { box.querySelector('[data-msg]').textContent = 'The microphone is not available.'; setTimeout(() => { box.remove(); resolve({ blob: null, ms: 0, reason: 'nomic' }); }, 1500); return; }
+    Mic.start();
+    const t0 = performance.now(); let done = false;
+    const finish = reason => {
+      if (done) return; done = true; clearInterval(iv); recFinish = null;
+      const r = Mic.stop(); box.remove();
+      const blob = r && r.spoke ? r.blob : null; // nothing said -> no recording to mark
+      resolve({ blob, url: blob ? URL.createObjectURL(blob) : null, ms: performance.now() - t0, reason, spoke: !!(r && r.spoke) });
+    };
+    recFinish = finish;
+    if (cur && !o.check) cur.onSkip = () => finish('next');
+    const bar = box.querySelector('.track i'), meter = box.querySelector('.meter b'), left = box.querySelector('[data-left]'), msg = box.querySelector('[data-msg]');
+    const iv = setInterval(() => {
+      const r = Mic.rec; if (!r) return;
+      const el = (performance.now() - t0) / 1000;
+      bar.style.width = Math.min(100, el / maxSec * 100) + '%';
+      left.textContent = Math.max(0, Math.ceil(maxSec - el)) + ' s left';
+      meter.style.width = Math.min(100, Mic.level / 0.15 * 100) + '%';
+      if (r.spoke) msg.textContent = 'Recording your answer…';
+      if (el >= maxSec) finish('time');
+      const quiet = performance.now() - r.last;
+      if ((strict || o.check) && r.spoke && quiet > (o.check ? 2000 : 3000)) finish('silence');
+      if (strict && !r.spoke && el > 4) finish('silence');
+    }, 100);
+  });
+}
+
+/* ---------------- screens ---------------- */
+const card = html => { $('#dCard').innerHTML = html; };
+function statusBox(label) { const d = document.createElement('div'); d.className = 'status'; d.innerHTML = `<div class="lab">Status</div><div class="val">${esc(label)}</div><div class="track"><i></i></div>`; $('#dCard').append(d); return d; }
+async function countdown(sec, label) {
+  const s = statusBox(''), v = s.querySelector('.val'), b = s.querySelector('i'), t0 = Date.now();
+  try { while (true) { const el = (Date.now() - t0) / 1000; if (el >= sec) break; v.textContent = `${label} ${Math.ceil(sec - el)} seconds`; b.style.width = (el / sec * 100) + '%'; await wait(100); } } finally { s.remove(); }
+}
+async function playing(text, vi) { const s = statusBox('Playing'); s.querySelector('i').style.width = '100%'; try { await say(text, vi); } finally { s.remove(); } }
+function header(it) { $('#dItem').textContent = `${SEC[it.t]} · ${it.n} of ${it.of}`; return `<h2>${SEC[it.t]}</h2><p class="instr">${INSTR[it.t]}</p>`; }
+
+async function runItem(it, next) {
+  const H = header(it);
+  preload(it); preload(next);
+  if (it.t === 'rs') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n); beep(); return record(15); }
+  if (it.t === 'di') { card(H + `<div class="pic">${SCENES(it.scene)}</div>`); await countdown(25, 'Recording begins in'); beep(); return record(40); }
+  if (it.t === 'rt') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n + 1); await countdown(10, 'Recording begins in'); beep(); return record(30); }
+  if (it.t === 'la') {
+    card(H + `<div class="qnum">${[0, 1, 2].map(i => `<i class="${i <= it.q ? 'on' : ''}"></i>`).join('')}</div><p style="margin:0"><b>Question ${it.q + 1} of 3</b></p>`);
+    if (it.q === 0) { await countdown(3, 'Beginning in'); await playing(it.story, it.set); } else await countdown(1, 'Next question in');
+    await playing(it.qText, it.set + 2); beep(); return record(10);
+  }
+}
+function buildItems(m, only) {
+  const M = B[m], L = [];
+  if (!only || only === 'rs') M.rs.forEach((t, i) => L.push({ t: 'rs', id: `rs${i}`, text: t, n: i + 1, of: M.rs.length }));
+  if (!only || only === 'di') M.di.forEach((d, i) => L.push({ t: 'di', id: `di${i}`, scene: d.scene, keys: d.keys, model: d.model, n: i + 1, of: M.di.length }));
+  if (!only || only === 'rt') M.rt.forEach((d, i) => L.push({ t: 'rt', id: `rt${i}`, text: d.text, keys: d.keys, model: d.model, n: i + 1, of: M.rt.length }));
+  if (!only || only === 'la') M.la.forEach((d, s) => d.qs.forEach((q, qi) => L.push({ t: 'la', id: `la${s}_${qi}`, story: d.text, qText: q.q, exp: q.a, set: s, q: qi, n: s * 3 + qi + 1, of: M.la.length * 3 })));
+  return L;
+}
+function startClock() { const t0 = Date.now(); clearInterval(clockIv); clockIv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('#dClock').textContent = `Time ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500); }
+function openDrv(title) { $('#drv').classList.add('on'); $('#dTitle').textContent = title; document.body.style.overflow = 'hidden'; startClock(); }
+function resetBtns() { $('#dBtns').innerHTML = ''; $('#dBtns').append(NEXT); NEXT.textContent = 'Next'; }
+function closeDrv() { $('#drv').classList.remove('on'); document.body.style.overflow = ''; clearInterval(clockIv); resetBtns(); }
+async function waitNext(label = 'Next') { NEXT.textContent = label; newCur(); await cur.p; NEXT.textContent = 'Next'; }
+
+async function equipmentCheck(final = 'Start test') {
+  $('#dItem').textContent = 'Equipment check';
+  card(`<h2>Equipment check</h2><p class="instr">First check that you can hear the audio clearly. Then click <b>Test microphone</b>, wait for the beep, and read this sentence aloud:</p>
+   <p style="font-size:20px;font-weight:600">"${MIC_SENTENCE}"</p>
+   <div class="row"><button class="btn" id="eqPlay">Play test sound</button><button class="btn" id="eqMic">Test microphone</button></div><div id="eqOut"></div>`);
+  $('#eqPlay').onclick = () => sayFree('This is a sound check. If you can hear this clearly, your headphones are working.', 0);
+  $('#eqMic').onclick = async () => {
+    const host = $('#eqOut'); host.innerHTML = ''; $('#eqMic').disabled = true;
+    const c = cur; cur = null; beep();
+    const r = await record(10, { check: true, host }); cur = c;
+    if (!r.blob) { host.innerHTML = `<div class="fallback">We didn't hear anything. Check that the right microphone is selected and not muted, then try again.</div>`; $('#eqMic').disabled = false; return; }
+    host.innerHTML = `<div class="fallback">Checking…</div>`;
+    const a = await assessBlob(r.blob, MIC_SENTENCE);
+    host.innerHTML = `<div class="fallback">${a.error ? `We recorded you, but scoring isn't working yet (${esc(a.error)}).` : `We heard: <b>${esc(a.transcript) || '(nothing clear)'}</b>${a.scores ? `<br>Pronunciation <b>${a.scores.pron ?? '–'}</b> · Accuracy ${a.scores.accuracy ?? '–'} · Fluency ${a.scores.fluency ?? '–'}` : ''}`}</div>
+      <div class="acts" style="margin-top:8px"><button class="btn sm" id="eqHear">Play my recording</button></div>`;
+    $('#eqHear').onclick = () => { player.src = r.url; player.playbackRate = 1; player.play().catch(() => {}); };
+    $('#eqMic').disabled = false;
+  };
+  await waitNext(final); stopAudio();
+}
+async function preTest() {
+  $('#dItem').textContent = 'Before you begin';
+  card(`<h2>Before you begin</h2><p>This is a practice simulation of a secure English test. In the real test you agree not to share or copy any test content.</p>
+  <ul><li>The test has 4 parts: Repeat Sentence, Describe Image, Retell Story and Story: Listen and Answer.</li><li>Each recording plays only <b>once</b>, and you can't re-record an answer.</li><li>Recording starts by itself after the beep. Start speaking straight away.</li><li>The recording stops when the time runs out, or about 3 seconds after you stop talking.</li><li>Click <b>Next</b> to move on. You can't go back.</li></ul>`);
+  await waitNext(); if (RUN.quit) return;
+  await equipmentCheck();
+}
+async function sectionIntro(t, count) {
+  $('#dItem').textContent = SEC[t];
+  card(`<h2>${SEC[t]}</h2><p class="instr">${INSTR[t]}</p><p class="small">${count} ${t === 'la' ? 'questions' : 'items'} in this part.</p>`);
+  await waitNext('Begin');
+}
+
+/* ---------------- scoring ---------------- */
+const NUM = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten', '11': 'eleven', '12': 'twelve', '15': 'fifteen', '20': 'twenty', '30': 'thirty', '80': 'eighty' };
+const norm = s => String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/(\d+):(\d+)/g, '$1 $2').replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean).map(w => NUM[w] || w.replace(/^'|'$/g, ''));
+function lcs(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--) for (let j = n - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  const hit = new Set(); let i = 0, j = 0;
+  while (i < m && j < n) { if (a[i] === b[j]) { hit.add(i); i++; j++; } else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; }
+  return hit;
+}
+function scoreRS(target, resp) {
+  const a = norm(target), hit = lcs(a, norm(resp)), sc = Math.round(100 * hit.size / a.length);
+  return { score: sc, diff: target.replace(/[.,?!]/g, '').split(/\s+/).map((w, i) => `<span class="${hit.has(i) ? 'hit' : 'miss'}">${esc(w)}</span>`).join(' ') };
+}
+const wc = s => (s || '').split(/\s+/).filter(Boolean).length;
+const avg = a => { const v = a.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : null; };
+
+async function assessBlob(blob, ref) {
+  try { return await api('/api/assess?' + new URLSearchParams(ref ? { ref } : {}), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: blob }); }
+  catch (e) { return { error: e.message || String(e.code || e), transcript: '', scores: null, words: [] }; }
+}
+const assessItem = it => (it.resp && it.resp.blob) ? assessBlob(it.resp.blob, it.t === 'rs' ? it.text : '') : Promise.resolve({ transcript: '', scores: null, words: [], empty: true });
+const pack = it => {
+  const o = { id: it.id, type: it.t.toUpperCase(), transcript: it.as.transcript || '(no response)', seconds: it.as.seconds || +(it.resp.ms / 1000).toFixed(1), words: wc(it.as.transcript) };
+  if (it.t === 'di') o.picture_key_points = it.keys;
+  if (it.t === 'rt') { o.story = it.text; o.key_points = it.keys; }
+  if (it.t === 'la') { o.story = it.story; o.question = it.qText; o.expected = it.exp; }
+  return o;
+};
+async function markItems(items, priorities) {
+  const todo = items.filter(x => x.as.transcript);
+  items.filter(x => !x.as.transcript).forEach(x => { x.mk = { score: 0, feedback: x.as.error ? 'This answer could not be checked: ' + x.as.error : 'No answer was recorded.', fix: 'Start speaking straight after the beep.' }; });
+  if (!todo.length) return [];
+  const o = await api('/api/mark', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: todo.map(pack), priorities }) });
+  const map = Object.fromEntries(o.items.map(x => [x.id, x]));
+  todo.forEach(x => { x.mk = map[x.id] || null; });
+  return o.priorities || [];
+}
+/** Item score: content plus speech. Speech = mean of Azure accuracy, fluency (and rhythm when given). */
+function combine(it) {
+  const p = it.as && it.as.scores, speech = p ? avg([p.accuracy, p.fluency, p.prosody]) : null;
+  let content = null;
+  if (!it.as || !it.as.transcript) { it.content = 0; it.speech = null; it.score = 0; return; }
+  if (it.t === 'rs') { const r = scoreRS(it.text, it.as.transcript); it.diff = r.diff; content = r.score; }
+  else content = it.mk ? it.mk.score : null;
+  it.content = content; it.speech = speech;
+  if (content == null) it.score = speech;
+  else if (it.t === 'la' || speech == null) it.score = content;
+  else it.score = Math.round(it.t === 'rs' ? .5 * content + .5 * speech : .6 * content + .4 * speech);
+}
+
+/* ---------------- feedback rendering ---------------- */
+const REG = [];
+function wordsHtml(it) {
+  const ws = (it.as && it.as.words) || [];
+  if (!ws.length) return '';
+  return `<div><div class="k">Pronunciation by word (red = needs work)</div><p class="words">${ws.map(w => {
+    const cls = w.err === 'Omission' ? 'om' : w.err === 'Insertion' ? 'ins' : (w.err === 'Mispronunciation' || w.acc < 60) ? 'bad' : '';
+    return `<span class="${cls}" title="${esc(w.err)} · ${esc(w.acc)}">${esc(w.w)}</span>`;
+  }).join('')}</p></div>`;
+}
+function feedbackHtml(it) {
+  const idx = REG.push(it) - 1, a = it.as || {}, p = a.scores || {};
+  const sub = (l, v) => v == null ? '' : `<span class="sub">${l} <b>${v}</b></span>`;
+  const model = it.t === 'la' ? it.exp : it.model;
+  return `<div class="fb">
+    <div class="scoreline"><div><div class="sc">${it.score ?? '–'}</div><div class="k">Score (60 = secure B1)</div></div>
+      <div class="subs">${sub('Content', it.content)}${sub('Pronunciation', p.accuracy)}${sub('Fluency', p.fluency)}${sub('Rhythm and stress', p.prosody)}</div></div>
+    <div><div class="k">What we heard (${wc(a.transcript)} words${a.seconds ? `, ${Math.round(a.seconds)} s` : ''})</div><p>${esc(a.transcript) || '<i>Nothing recorded</i>'}</p></div>
+    ${it.t === 'rs' && it.diff ? `<div><div class="k">The sentence (green = said, red = missed)</div><p class="diff">${it.diff}</p></div>` : ''}
+    ${wordsHtml(it)}
+    ${it.mk && it.t !== 'rs' ? `<div><div class="k">Examiner feedback</div><p>${esc(it.mk.feedback)}</p>${it.mk.fix ? `<p><b>Next time:</b> ${esc(it.mk.fix)}</p>` : ''}</div>` : ''}
+    ${a.error ? `<p class="err">Scoring problem: ${esc(a.error)}</p>` : ''}
+    ${model ? `<div><div class="k">${it.t === 'la' ? 'Expected answer' : 'Model B1 answer'}</div><p>${esc(model)}</p></div>` : ''}
+    <div class="acts">
+      ${it.resp && it.resp.url ? `<button class="btn sm" data-act="mine" data-i="${idx}">Play my answer</button>` : ''}
+      ${it.t !== 'di' ? `<button class="btn sm" data-act="q" data-i="${idx}">Hear the audio again</button>` : ''}
+      ${it.t === 'di' || it.t === 'rt' ? `<button class="btn sm" data-act="model" data-i="${idx}">Hear the model answer</button>` : ''}
+    </div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const it = REG[+b.dataset.i], act = b.dataset.act;
+  stopAudio();
+  if (act === 'word') return sayFree(b.dataset.w, 0);
+  if (!it) return;
+  if (act === 'mine') { player.src = it.resp.url; player.playbackRate = 1; player.play().catch(() => {}); }
+  if (act === 'q') sayFree(it.t === 'la' ? it.story + ' ' + it.qText : it.text, it.t === 'la' ? it.set : it.n);
+  if (act === 'model') sayFree(it.model, 1);
+});
+
+async function practiceFeedback(it) {
+  const fb = document.createElement('div'); fb.className = 'fb'; fb.innerHTML = '<p class="small">Checking your answer…</p>';
+  $('#dCard').append(fb);
+  it.as = await it.assessP;
+  if (it.t !== 'rs' && it.as.transcript) { try { await markItems([it], false); } catch (e) { it.mk = { score: null, feedback: 'Marking did not work this time: ' + (e.message || e.code), fix: '' }; } }
+  else if (it.t !== 'rs') await markItems([it], false);
+  combine(it);
+  fb.outerHTML = feedbackHtml(it);
+  const btns = $('#dBtns'); btns.innerHTML = '';
+  const again = document.createElement('button'); again.className = 'btn'; again.textContent = 'Try again';
+  btns.append(again, NEXT);
+  return new Promise(res => { again.onclick = () => { stopAudio(); res('again'); }; newCur().p.then(() => res('next')); });
+}
+
+/* ---------------- run ---------------- */
+async function run(m, mode, only) {
+  RUN = { m, mode, only, quit: false, rate: mode === 'practice' ? +$('#pRate').value : 1, items: mode === 'check' ? [] : buildItems(m, only), t0: Date.now() };
+  openDrv(mode === 'mock' ? `Mock test ${m + 1}` : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (Mock ${m + 1} questions)`);
+  try { await Mic.init(); }
+  catch (e) {
+    $('#dItem').textContent = 'Microphone';
+    card(`<h2>Microphone needed</h2><p>The simulator couldn't use your microphone: ${esc(e.message || e.name)}.</p><p>Click the lock or settings icon next to the web address, allow the microphone for this site, then reload the page.</p>`);
+    await waitNext('Close'); closeDrv(); RUN = null; return;
+  }
+  try {
+    if (mode === 'check') { await equipmentCheck('Done'); }
+    if (mode === 'mock') await preTest();
+    let lastT = null;
+    for (let k = 0; k < RUN.items.length; k++) {
+      const it = RUN.items[k];
+      if (RUN.quit) break;
+      if (mode === 'mock' && it.t !== lastT) { await sectionIntro(it.t, RUN.items.filter(x => x.t === it.t).length); if (RUN.quit) break; }
+      lastT = it.t;
+      while (true) {
+        resetBtns(); newCur(); let resp;
+        try { resp = await runItem(it, RUN.items[k + 1]); } catch (e) { if (e !== SKIP) throw e; resp = { blob: null, ms: 0, reason: 'skipped' }; }
+        if (RUN.quit) break;
+        it.resp = resp || { blob: null, ms: 0 };
+        it.assessP = assessItem(it); // scored in the background while the test goes on
+        if (mode === 'mock') { if (!cur.skipped) { const s = statusBox('Completed'); s.querySelector('i').style.width = '100%'; await waitNext(); } break; }
+        const a = await practiceFeedback(it); if (a !== 'again' || RUN.quit) break;
+      }
+    }
+  } catch (e) { console.error(e); }
+  const done = RUN; stopAudio(); closeDrv();
+  if (done.quit || mode !== 'mock') { RUN = null; return; }
+  await results(done); RUN = null;
+}
+
+/* ---------------- results ---------------- */
+function verdict(sc) {
+  const v = Object.values(sc).filter(x => x != null), o = avg(v), mn = Math.min(...v);
+  if (o >= 60 && mn >= 45) return ['Likely pass', 'p']; if (o >= 52 && mn >= 35) return ['Borderline', 'b']; return ['Not yet', 'f'];
+}
+const pillCls = v => v === 'Likely pass' ? 'p' : v === 'Borderline' ? 'b' : 'f';
+async function results(R) {
+  window.scrollTo(0, 0); $('#home').style.display = 'none';
+  const el = $('#res'); el.classList.add('on');
+  el.innerHTML = `<section class="band verdict"><div class="wrap"><h1 style="font-size:32px">Mock test ${R.m + 1}: marking your answers…</h1><p>Scoring pronunciation and content. This usually takes under a minute.</p></div></section>`;
+  const I = R.items;
+  await Promise.all(I.map(async it => { it.as = await it.assessP; }));
+  let pri = [], markErr = '';
+  try { pri = await markItems(I.filter(x => x.t !== 'rs'), true); } catch (e) { markErr = e.message || String(e.code); }
+  I.forEach(combine);
+  const sc = {}; ['rs', 'di', 'rt', 'la'].forEach(t => { sc[t] = avg(I.filter(x => x.t === t).map(x => x.score)); });
+  const overall = avg(Object.values(sc)); const [vt, vc] = verdict(sc);
+  const scored = I.filter(x => x.as && x.as.scores);
+  const pron = { accuracy: avg(scored.map(x => x.as.scores.accuracy)), fluency: avg(scored.map(x => x.as.scores.fluency)), prosody: avg(scored.map(x => x.as.scores.prosody)) };
+  const bad = {}; I.forEach(x => (x.as.words || []).forEach(w => { if (w.err === 'Mispronunciation' || (w.err === 'None' && w.acc < 60)) { const k = w.w.toLowerCase(); bad[k] = (bad[k] || 0) + 1; } }));
+  const badWords = Object.entries(bad).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
+  const att = { at: Date.now(), mock: R.m + 1, sc, overall, verdict: vt, pri, pron, badWords, mins: Math.round((Date.now() - R.t0) / 60000) };
+  saveAttempt(att);
+  el.innerHTML = `<section class="band verdict"><div class="wrap vgrid">
+    <div><p style="margin:0 0 6px;opacity:.9">Mock test ${R.m + 1} · ${att.mins} min</p><div class="big">${vt}</div><p style="margin:10px 0 0;font-size:20px">Overall estimate <b>${overall ?? '–'}</b> / 100</p>
+      <p class="small" style="color:#fff;opacity:.85">This is an estimate. The real test is marked pass or fail by Pearson's own system.${markErr ? ' Content marking failed this time (' + esc(markErr) + '), so those scores use pronunciation only.' : ''}</p></div>
+    <div class="bars">${['rs', 'di', 'rt', 'la'].map(t => `<div class="bar"><div class="h"><span>${SEC[t]}</span><span>${sc[t] ?? 'Not scored'}</span></div><div class="tr"><i style="width:${sc[t] || 0}%"></i></div></div>`).join('')}</div>
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="cards2">
+      <div class="panel"><h2>Pronunciation</h2><div class="subs" style="margin-bottom:12px"><span class="sub">Accuracy <b>${pron.accuracy ?? '–'}</b></span><span class="sub">Fluency <b>${pron.fluency ?? '–'}</b></span><span class="sub">Rhythm and stress <b>${pron.prosody ?? '–'}</b></span></div>
+        ${badWords.length ? `<div class="k" style="margin-bottom:6px">Words to practise. Click a word to hear it in a British voice.</div><div>${badWords.map(w => `<button class="wordbtn" data-act="word" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '<p class="small">No problem words found.</p>'}</div>
+      <div class="panel"><h2>Practise these next</h2>${pri.length ? `<ol style="margin:0;padding-left:22px">${pri.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : '<p class="small">No suggestions this time.</p>'}</div>
+    </div>
+    <div class="panel"><h2>Review every answer</h2>${['rs', 'di', 'rt', 'la'].map(t => `<h3 style="font-size:19px;margin:18px 0 4px">${SEC[t]}</h3>` + I.filter(x => x.t === t).map(review).join('')).join('')}</div>
+    <div class="row" style="margin-top:20px"><button class="btn pri" id="rHome">Back to start</button><button class="btn" id="rAgain">Retake mock ${R.m + 1}</button></div>
+  </div></section>`;
+  $('#rHome').onclick = () => { el.classList.remove('on'); el.innerHTML = ''; $('#home').style.display = ''; loadHist(); };
+  $('#rAgain').onclick = () => { el.classList.remove('on'); el.innerHTML = ''; $('#home').style.display = ''; run(R.m, 'mock'); };
+}
+function review(x) {
+  const title = x.t === 'rs' ? x.text : x.t === 'di' ? `Picture ${x.n}` : x.t === 'rt' ? `Story ${x.n}` : x.qText;
+  const cls = x.score == null ? '' : x.score >= 60 ? 'p' : x.score >= 45 ? 'b' : 'f';
+  return `<details class="it"><summary><span>${esc(title)}</span><span class="pill ${cls}">${x.score ?? '–'}</span></summary>
+   ${x.t === 'di' ? `<div class="pic" style="max-width:420px;margin:8px 0 0">${SCENES(x.scene)}</div>` : ''}${feedbackHtml(x)}</details>`;
+}
+
+/* ---------------- progress ---------------- */
+async function saveAttempt(a) {
+  try { const L = JSON.parse(localStorage.getItem('b1.att') || '[]'); L.unshift(a); localStorage.setItem('b1.att', JSON.stringify(L.slice(0, 40))); } catch (e) {}
+  try { await api('/api/attempts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(a) }); } catch (e) { console.warn(e); }
+}
+async function loadHist() {
+  let L = [];
+  try { L = (await api('/api/attempts')).attempts || []; } catch (e) {}
+  if (!L.length) { try { L = JSON.parse(localStorage.getItem('b1.att') || '[]'); } catch (e) {} }
+  renderHist(L);
+}
+function renderHist(L) {
+  const last = {}; L.forEach(a => { if (!last[a.mock]) last[a.mock] = a; });
+  $('#mocks').innerHTML = B.map((M, i) => {
+    const a = last[i + 1];
+    return `<div class="mock"><h3>Mock test ${i + 1}</h3><div class="small">Full test · ${M.rs.length + M.di.length + M.rt.length + M.la.length * 3} questions · about 25 minutes</div>
+    <div class="last">${a ? `Last attempt: <span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span> ${esc(a.overall)}/100` : 'Not attempted yet'}</div><button class="btn pri" data-mock="${i}">Start full mock</button></div>`;
+  }).join('');
+  $('#mocks').querySelectorAll('[data-mock]').forEach(b => b.onclick = () => run(+b.dataset.mock, 'mock'));
+  if (!L.length) { $('#hist').innerHTML = '<p class="small" style="margin:0">No attempts yet. Full mock scores will appear here, so you can see progress over time.</p>'; return; }
+  const f = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const n = v => v == null ? '–' : esc(v);
+  $('#hist').innerHTML = `<table class="stack"><thead><tr><th>Date</th><th>Mock</th><th class="n">Repeat</th><th class="n">Describe</th><th class="n">Retell</th><th class="n">Answer</th><th class="n">Pronunciation</th><th class="n">Overall</th><th>Result</th></tr></thead><tbody>${L.map(a => `<tr><td>${esc(f(a.at))}</td><td>${esc(a.mock)}</td>${['rs', 'di', 'rt', 'la'].map(t => `<td class="n">${n(a.sc && a.sc[t])}</td>`).join('')}<td class="n">${n(a.pron && a.pron.accuracy)}</td><td class="n"><b>${n(a.overall)}</b></td><td><span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join('')}</tbody></table>${L[0].pri && L[0].pri.length ? `<p class="small" style="margin-bottom:0"><b>Latest priorities:</b> ${L[0].pri.map(esc).join(' · ')}</p>` : ''}`;
+}
+
+/* Label table cells for the stacked phone layout */
+function labelTables() { document.querySelectorAll('table.stack').forEach(t => { const h = [...t.rows[0].cells].map(c => c.textContent); [...t.tBodies[0].rows].forEach(r => [...r.cells].forEach((c, i) => { c.dataset.l = h[i] || ''; })); }); }
+new MutationObserver(labelTables).observe(document.body, { childList: true, subtree: true });
+
+/* ---------------- boot ---------------- */
+function chips() {
+  const c = [];
+  c.push(ST.azure ? '<span class="chip"><b>British audio and pronunciation:</b> ready</span>' : ST.mock ? '<span class="chip warn">Test mode: scores are made up</span>' : '<span class="chip warn"><b>Azure speech isn\'t set up</b>, so answers can\'t be scored yet</span>');
+  const mk = { anthropic: 'Claude', opencode: 'OpenCode', 'workers-ai': 'Cloudflare Workers AI', mock: 'test mode', none: 'not set up' }[ST.marker] || ST.marker;
+  c.push(`<span class="chip"><b>Content marking:</b> ${esc(mk)}</span>`);
+  $('#chips').innerHTML = c.join('');
+}
+const TT = { rs: '17 sentences · word accuracy and pronunciation', di: '4 pictures · examiner feedback', rt: '3 stories · examiner feedback', la: '4 stories, 12 questions' };
+$('#tasks').innerHTML = Object.keys(SEC).map(t => `<button class="task" data-t="${t}"><b>${SEC[t]}</b><span>${TT[t]}</span></button>`).join('');
+$('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => run(+$('#pMock').value, 'practice', b.dataset.t));
+$('#micCheck').onclick = () => run(0, 'check');
+async function boot() {
+  try { ST = await (await fetch('/api/status', { credentials: 'same-origin' })).json(); } catch (e) {}
+  if (ST.passcode && !ST.authed) { showGate(); renderHist([]); return; }
+  chips(); loadHist();
+}
+renderHist([]); labelTables(); boot();
+window.__b1 = { buildItems, combine, scoreRS }; // for tests
+})();

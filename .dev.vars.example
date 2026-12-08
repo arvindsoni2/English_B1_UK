@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `npm run dev` (never commit .dev.vars)
+ACCESS_CODE=choose-a-family-passcode
+AZURE_SPEECH_KEY=
+AZURE_SPEECH_REGION=uksouth
+# One of these (optional — without either, Cloudflare Workers AI marks the answers):
+ANTHROPIC_API_KEY=
+OPENCODE_API_KEY=
