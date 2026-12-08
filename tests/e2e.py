@@ -1,0 +1,82 @@
+"""End-to-end test in mock mode with a fake microphone.
+
+Run:  npm run dev:mock   (in another terminal, serves on :8787) then
+      BASE=http://localhost:8787 python3 tests/e2e.py
+Needs: pip install playwright, a Chrome/Chromium, and tests/fixtures/fake-mic.wav (see tests/make_fake_mic.py).
+"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+BASE = os.environ.get('BASE', 'http://localhost:8787')
+CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
+OUT = 'tests/out'; os.makedirs(OUT, exist_ok=True)
+MIC = os.path.abspath('tests/fixtures/fake-mic.wav')
+
+async def main():
+    errs = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=[
+            '--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
+            f'--use-file-for-fake-audio-capture={MIC}', '--autoplay-policy=no-user-gesture-required'])
+        ctx = await b.new_context(viewport={'width': 1100, 'height': 900}, permissions=['microphone'])
+        pg = await ctx.new_page()
+        pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
+        # Expected noise: Google Fonts unreachable offline, and the deliberate wrong-passcode 401.
+        pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401')) and errs.append(m.text))
+        await pg.goto(BASE); await pg.wait_for_timeout(800)
+
+        # 1. passcode gate
+        assert await pg.is_visible('#gate'), 'gate should show'
+        await pg.fill('#gCode', 'wrong'); await pg.click('#gForm button'); await pg.wait_for_timeout(1500)
+        assert 'not right' in await pg.inner_text('#gErr')
+        await pg.fill('#gCode', 'test'); await pg.click('#gForm button'); await pg.wait_for_timeout(1000)
+        assert await pg.is_hidden('#gate'), 'gate should close'
+        await pg.screenshot(path=f'{OUT}/1-home.png', full_page=True)
+
+        # 2. microphone check
+        await pg.click('#micCheck'); await pg.wait_for_selector('#eqMic')
+        await pg.click('#eqMic'); await pg.wait_for_selector('text=We heard', timeout=20000)
+        await pg.screenshot(path=f'{OUT}/2-miccheck.png')
+        await pg.click('#bNext'); await pg.wait_for_timeout(500)
+
+        # 3. practice Repeat Sentence -> feedback
+        await pg.click('[data-t=rs]')
+        await pg.wait_for_selector('.fb .sc', timeout=40000)
+        await pg.screenshot(path=f'{OUT}/3-practice-rs.png')
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+
+        # 4. practice Retell Story -> submit early with Next -> feedback
+        await pg.click('[data-t=rt]')
+        await pg.wait_for_selector('.status.rec', timeout=40000); await pg.wait_for_timeout(4000)
+        await pg.click('#bNext')
+        await pg.wait_for_selector('.fb .sc', timeout=30000)
+        await pg.screenshot(path=f'{OUT}/4-practice-rt.png', full_page=True)
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+
+        # 5. full mock: answer the first Repeat Sentence for real, skip the rest
+        await pg.click('[data-mock="0"]')
+        await pg.click('#bNext')                       # before you begin
+        await pg.wait_for_selector('#eqMic'); await pg.click('#bNext')  # equipment check -> start
+        await pg.wait_for_selector('text=in this part'); await pg.click('#bNext')  # section intro
+        await pg.wait_for_selector('.status.rec', timeout=20000)
+        await pg.screenshot(path=f'{OUT}/5-mock-recording.png')
+        await pg.wait_for_selector('text=Completed', timeout=25000)   # stopped by the silence rule or time
+        await pg.screenshot(path=f'{OUT}/6-mock-completed.png')
+        for _ in range(200):
+            if await pg.is_visible('#res.on'): break
+            if await pg.is_visible('#bNext'): await pg.click('#bNext')
+            await pg.wait_for_timeout(250)
+        await pg.wait_for_selector('#rHome', timeout=60000)
+        await pg.screenshot(path=f'{OUT}/7-results.png', full_page=True)
+        await pg.click('details.it summary'); await pg.wait_for_timeout(300)
+        await pg.click('#rHome'); await pg.wait_for_timeout(1500)
+        hist = await pg.inner_text('#hist')
+        assert 'Mock' in hist or 'Not yet' in hist or 'pass' in hist.lower(), hist
+        await pg.screenshot(path=f'{OUT}/8-home-after.png', full_page=True)
+        await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=f'{OUT}/9-mobile.png', full_page=True)
+        await b.close()
+    print('ERRORS:', errs)
+    sys.exit(1 if errs else 0)
+
+asyncio.run(main())

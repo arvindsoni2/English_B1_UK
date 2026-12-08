@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "english-b1-uk",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "english-b1-uk", "database_id": "26ee7bc8-5250-4559-a5e0-02ebb469441d", "migrations_dir": "migrations" }
+  ],
+  "kv_namespaces": [
+    { "binding": "AUDIO", "id": "8314ed5165d249babe169c150b856535" }
+  ],
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true },
+  "vars": {
+    // Leave empty to auto-pick: ANTHROPIC_API_KEY -> anthropic, OPENCODE_API_KEY -> opencode, else workers-ai
+    "MARK_PROVIDER": "",
+    "MARK_MODEL": ""
+  }
+  // Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put NAME`):
+  //   ACCESS_CODE, AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, ANTHROPIC_API_KEY or OPENCODE_API_KEY
+}

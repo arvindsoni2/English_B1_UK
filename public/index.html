@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B1 Speaking Test Simulator</title>
+<meta name="description" content="Timed practice tests for the UK B1 English speaking and listening test (PTE Home B1 format), with British audio and pronunciation feedback.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<!-- Passcode gate -->
+<div id="gate" hidden>
+  <form id="gForm" class="gcard">
+    <h1>B1 Speaking &amp; Listening Simulator</h1>
+    <p>Enter the family passcode to start.</p>
+    <input id="gCode" type="password" autocomplete="current-password" aria-label="Passcode" required>
+    <button class="btn pri" type="submit">Continue</button>
+    <p id="gErr" class="err" role="alert"></p>
+  </form>
+</div>
+
+<main id="home">
+  <section class="band top"><div class="wrap">
+    <h1>B1 Speaking &amp; Listening Test Simulator</h1>
+    <p>Full timed mock tests in the format of PTE Home B1, the UK test for British citizenship. You hear each prompt once in a British voice, speak your answer, and get an estimated pass or fail with feedback on content and pronunciation. This is an independent practice tool. It is not made by Pearson.</p>
+    <div class="chips" id="chips"><span class="chip">Checking setup…</span></div>
+    <div class="mocks" id="mocks"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap grid2">
+    <div class="panel">
+      <h2>Practise one task</h2>
+      <p class="small" style="margin:0">Practice mode lets you replay audio, slow it down, try again, and get feedback straight after each answer.</p>
+      <div class="row" style="margin-top:14px">
+        <label class="f">Questions from<select id="pMock"><option value="0">Mock 1</option><option value="1">Mock 2</option><option value="2">Mock 3</option></select></label>
+        <label class="f">Audio speed<select id="pRate"><option value="0.8">Slow (0.8×)</option><option value="0.9">Slower (0.9×)</option><option value="1" selected>Test speed</option></select></label>
+      </div>
+      <div class="tasks" id="tasks"></div>
+    </div>
+    <div class="panel">
+      <h2>Before you start</h2>
+      <ul style="margin:0;padding-left:20px">
+        <li>Wear headphones and sit somewhere quiet, as you would in the test centre.</li>
+        <li>Your browser will ask to use the microphone. Choose <b>Allow</b>.</li>
+        <li>Recording starts by itself after the beep. Start speaking straight away.</li>
+        <li>In a full mock, the recording stops about 3 seconds after you stop speaking, the same as the real test.</li>
+      </ul>
+      <button class="btn" id="micCheck" style="margin-top:16px">Check headphones and microphone</button>
+    </div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap panel">
+    <h2>Progress</h2>
+    <div id="hist"><p class="small">Loading past attempts…</p></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap panel">
+    <h2>What the real test contains</h2>
+    <table class="stack"><thead><tr><th>Task</th><th class="n">Items</th><th>Timing</th><th>What you do</th></tr></thead><tbody>
+      <tr><td><b>Repeat Sentence</b></td><td class="n">17</td><td>Up to 15 s to answer*</td><td>Listen to a short sentence and repeat it exactly.</td></tr>
+      <tr><td><b>Describe Image</b></td><td class="n">4–5</td><td>25 s to prepare, 40 s to speak*</td><td>Look at a picture of everyday life and describe it in detail.</td></tr>
+      <tr><td><b>Retell Story</b></td><td class="n">3*</td><td>10 s to prepare*, 30 s to speak</td><td>Listen to a short story and retell it in your own words.</td></tr>
+      <tr><td><b>Story: Listen and Answer</b></td><td class="n">4–5 sets</td><td>About 10 s per answer*</td><td>Listen to a story, then answer 3 questions. One word or a few words is enough.</td></tr>
+    </tbody></table>
+    <p class="small" style="margin-bottom:0">The real test takes 22 to 30 minutes and gives only a pass or fail. You can't replay audio or re-record an answer. * Pearson doesn't publish these numbers, so the simulator uses times close to similar PTE tasks. <b>How marking works here:</b> a speech engine scores pronunciation and fluency, and an AI examiner scores content and language. The pass estimate is this simulator's own rule (an average of 60 or more, with no task below 45). Pearson doesn't publish its pass mark. Always check the level required for your application on GOV.UK.</p>
+  </div></section>
+</main>
+
+<!-- Test driver -->
+<div id="drv" role="dialog" aria-label="Test in progress">
+  <div class="dbar"><span class="t" id="dTitle">Mock test</span><span class="clk" id="dItem"></span><span class="clk" id="dClock">00:00</span></div>
+  <div class="dbody"><div class="dcard" id="dCard"></div></div>
+  <div class="dfoot"><button class="btn" id="bQuit">Quit</button><div class="r" id="dBtns"><button class="btn pri" id="bNext">Next</button></div></div>
+</div>
+<dialog id="dlg"><h3>Leave the test?</h3><p>Your answers so far won't be marked.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgStay">Stay</button><button class="btn pri" id="dlgLeave">Leave</button></div></dialog>
+
+<main id="res"></main>
+
+<script src="/js/bank.js"></script>
+<script src="/js/scenes.js"></script>
+<script src="/js/recorder.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

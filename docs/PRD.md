@@ -1,0 +1,30 @@
+# PRD — B1 Speaking & Listening Test Simulator
+
+## Problem
+A family member is preparing for **PTE Home B1** (UK SELT for British citizenship): a 22–30 minute,
+computer-based speaking and listening test, marked pass or fail. Free practice material gives the format
+but no realistic timed run-through and no feedback on pronunciation.
+
+## Goal
+A private web app that feels like test day and tells the learner what to fix.
+
+## Users
+One learner (plus the family member who set it up). No accounts. A shared passcode protects paid APIs.
+
+## Must have
+- Same four tasks and counts as the real test: Repeat Sentence (17), Describe Image (4), Retell Story (3),
+  Story: Listen and Answer (4 × 3 questions). Three full mocks with original content.
+- **Strict mock**: audio once, no re-record, auto-start recording after the beep, stop on 3 s silence, no going back.
+- **Practice mode**: one task at a time, replay, slower audio, try again, instant feedback.
+- British-English prompt audio.
+- Pronunciation and fluency scores per answer, with the words that need work.
+- Content marking against a B1 rubric, with a model answer for each item.
+- Estimated pass / borderline / not yet, progress over time.
+- Works in Chrome, Edge and Safari, desktop and phone.
+
+## Not in scope
+- Pearson's own scoring model or pass mark (not public).
+- User accounts.
+
+## Success
+The learner can sit a full mock end to end without help, and sees her score and weak words improve across attempts.
