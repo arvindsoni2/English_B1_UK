@@ -7,7 +7,7 @@
 <meta name="description" content="Timed practice tests for the UK B1 English speaking and listening test (PTE Home B1 format), with British audio and pronunciation feedback.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/app.css">
 </head>
@@ -25,51 +25,72 @@
 </div>
 
 <main id="home">
-  <section class="band top"><div class="wrap">
-    <h1>B1 Speaking &amp; Listening Test Simulator</h1>
-    <p>Ten full timed mock tests in the format of PTE Home B1, the UK test for British citizenship. You hear each prompt once in a British voice, speak your answer, and get an estimated pass or fail with feedback on content and pronunciation. This is an independent practice tool. It is not made by Pearson.</p>
-    <div class="chips" id="chips"><span class="chip">Checking setup…</span></div>
-    <div class="mocks" id="mocks"></div>
-  </div></section>
+  <header class="hbar"><div class="wrap hrow">
+    <div class="brand"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/></svg><span>B1 Speaking and Listening practice</span></div>
+    <nav class="hnav" aria-label="Shortcuts"><a href="#allRes" id="navAll">All results</a><a href="#about" id="navAbout">About the test</a><button class="btn hbtn" id="micCheck">Check microphone</button></nav>
+  </div></header>
 
-  <section class="band"><div class="wrap grid2">
-    <div class="panel">
-      <h2>Practise one task</h2>
-      <p class="small" style="margin:0">Practice mode lets you replay audio, slow it down, try again, and get feedback straight after each answer.</p>
-      <div class="row" style="margin-top:14px">
-        <label class="f">Questions from<select id="pMock"></select></label>
-        <label class="f">Audio speed<select id="pRate"><option value="0.8">Slow (0.8×)</option><option value="0.9">Slower (0.9×)</option><option value="1" selected>Test speed</option></select></label>
-      </div>
-      <div class="tasks" id="tasks"></div>
+  <div class="wrap dash">
+    <p class="warnbar" id="warn" role="status" hidden></p>
+
+    <div class="drow">
+      <section class="panel next" aria-labelledby="nextH">
+        <h1 id="nextH">Mock 1 is next</h1>
+        <p id="nextP" class="lead">A full timed test, like the real one. It takes about 25 minutes. Wear headphones and sit somewhere quiet.</p>
+        <div class="row"><button class="btn pri big" id="startNext">Start Mock 1</button><button class="btn out" id="startMix">Mixed mock from all 10</button></div>
+        <h2 class="k2" id="trackH">Your 10 mocks</h2>
+        <ol class="track10" id="mocks" aria-labelledby="trackH"></ol>
+      </section>
+      <aside class="panel ready" id="ready" aria-live="polite"></aside>
     </div>
-    <div class="panel">
-      <h2>Before you start</h2>
-      <ul style="margin:0;padding-left:20px">
-        <li>Wear headphones and sit somewhere quiet, as you would in the test centre.</li>
+
+    <section class="panel" aria-labelledby="tasksH">
+      <div class="shead">
+        <h2 id="tasksH">Practise one task</h2>
+        <div class="row">
+          <label class="f">Questions from<select id="pMock"></select></label>
+          <label class="f">Audio speed<select id="pRate"><option value="0.8">Slow (0.8×)</option><option value="0.9">Slower (0.9×)</option><option value="1" selected>Test speed</option></select></label>
+        </div>
+      </div>
+      <p class="small" id="tasksNote">You can replay audio, slow it down and try again. You get feedback after every answer.</p>
+      <div id="tasks"></div>
+    </section>
+
+    <div class="drow">
+      <section class="panel half" aria-labelledby="priH"><h2 id="priH">Work on next</h2><div id="pri"></div></section>
+      <section class="panel half" aria-labelledby="recH">
+        <div class="shead"><h2 id="recH">Recent results</h2><button class="lnk" id="allBtn" aria-expanded="false" aria-controls="allRes" hidden>See all results</button></div>
+        <div id="recent"><p class="small">Loading past attempts…</p></div>
+      </section>
+    </div>
+
+    <section class="panel" id="allRes" aria-labelledby="allH" hidden>
+      <h2 id="allH">All results</h2>
+      <div id="hist"></div>
+    </section>
+
+    <details class="panel about" id="about">
+      <summary><h2>About the real test</h2><span class="small">What it contains, how marking works here, and tips</span></summary>
+      <table class="stack"><thead><tr><th>Task</th><th class="n">Items</th><th>Timing</th><th>What you do</th></tr></thead><tbody>
+        <tr><td><b>Repeat Sentence</b></td><td class="n">17</td><td>Up to 15 s to answer*</td><td>Listen to a short sentence and repeat it exactly.</td></tr>
+        <tr><td><b>Describe Image</b></td><td class="n">4–5</td><td>25 s to prepare, 40 s to speak*</td><td>Look at a picture of everyday life and describe it in detail.</td></tr>
+        <tr><td><b>Retell Story</b></td><td class="n">3*</td><td>10 s to prepare*, 30 s to speak</td><td>Listen to a short story and retell it in your own words.</td></tr>
+        <tr><td><b>Story: Listen and Answer</b></td><td class="n">4–5 sets</td><td>About 10 s per answer*</td><td>Listen to a story, then answer 3 questions. One word or a few words is enough.</td></tr>
+      </tbody></table>
+      <p class="small">The real test takes 22 to 30 minutes and gives only a pass or fail. You can't replay audio or re-record an answer. * Pearson doesn't publish these numbers, so the simulator uses times close to similar PTE tasks. <b>How marking works here:</b> a speech engine scores pronunciation and fluency, and an AI examiner scores content and language. The pass estimate is this simulator's own rule (an average of 60 or more, with no task below 45). Pearson doesn't publish its pass mark. Always check the level required for your application on GOV.UK.</p>
+      <h3>Before you start</h3>
+      <ul>
+        <li>Wear headphones and sit somewhere quiet, as you would in the test.</li>
         <li>Your browser will ask to use the microphone. Choose <b>Allow</b>.</li>
         <li>Recording starts by itself after the beep. Start speaking straight away.</li>
         <li>In a full mock, the recording stops about 3 seconds after you stop speaking, the same as the real test.</li>
         <li>Describe Image uses real photos, like the real test. Photos are from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</li>
       </ul>
-      <button class="btn" id="micCheck" style="margin-top:16px">Check headphones and microphone</button>
-    </div>
-  </div></section>
+      <p class="small">This is an independent practice tool for the PTE Home B1 test used for UK citizenship. It is not made by Pearson.</p>
+    </details>
 
-  <section class="band" style="padding-top:0"><div class="wrap panel">
-    <h2>Progress</h2>
-    <div id="hist"><p class="small">Loading past attempts…</p></div>
-  </div></section>
-
-  <section class="band" style="padding-top:0"><div class="wrap panel">
-    <h2>What the real test contains</h2>
-    <table class="stack"><thead><tr><th>Task</th><th class="n">Items</th><th>Timing</th><th>What you do</th></tr></thead><tbody>
-      <tr><td><b>Repeat Sentence</b></td><td class="n">17</td><td>Up to 15 s to answer*</td><td>Listen to a short sentence and repeat it exactly.</td></tr>
-      <tr><td><b>Describe Image</b></td><td class="n">4–5</td><td>25 s to prepare, 40 s to speak*</td><td>Look at a picture of everyday life and describe it in detail.</td></tr>
-      <tr><td><b>Retell Story</b></td><td class="n">3*</td><td>10 s to prepare*, 30 s to speak</td><td>Listen to a short story and retell it in your own words.</td></tr>
-      <tr><td><b>Story: Listen and Answer</b></td><td class="n">4–5 sets</td><td>About 10 s per answer*</td><td>Listen to a story, then answer 3 questions. One word or a few words is enough.</td></tr>
-    </tbody></table>
-    <p class="small" style="margin-bottom:0">The real test takes 22 to 30 minutes and gives only a pass or fail. You can't replay audio or re-record an answer. * Pearson doesn't publish these numbers, so the simulator uses times close to similar PTE tasks. <b>How marking works here:</b> a speech engine scores pronunciation and fluency, and an AI examiner scores content and language. The pass estimate is this simulator's own rule (an average of 60 or more, with no task below 45). Pearson doesn't publish its pass mark. Always check the level required for your application on GOV.UK.</p>
-  </div></section>
+    <p class="small foot" id="chips">Checking setup…</p>
+  </div>
 </main>
 
 <!-- Test driver -->

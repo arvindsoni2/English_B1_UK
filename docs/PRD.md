@@ -13,13 +13,15 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 
 ## Must have
 - Same four tasks and counts as the real test: Repeat Sentence (17), Describe Image (4), Retell Story (3),
-  Story: Listen and Answer (4 × 3 questions). Three full mocks with original content.
+  Story: Listen and Answer (4 × 3 questions). Ten full mocks with original content, plus a mixed mock drawn from all ten.
 - **Strict mock**: audio once, no re-record, auto-start recording after the beep, stop on 3 s silence, no going back.
 - **Practice mode**: one task at a time, replay, slower audio, try again, instant feedback.
 - British-English prompt audio.
 - Pronunciation and fluency scores per answer, with the words that need work.
 - Content marking against a B1 rubric, with a model answer for each item.
 - Estimated pass / borderline / not yet, progress over time.
+- Home is a guided dashboard: the next mock to take, a 10-mock tracker, how ready she is, tasks weakest first,
+  the latest tips, and recent results, all on one laptop screen without scrolling through long sections.
 - Works in Chrome, Edge and Safari, desktop and phone.
 
 ## Not in scope

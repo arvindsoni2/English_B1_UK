@@ -60,8 +60,17 @@ async def main():
         assert 'mixed questions' in await pg.inner_text('#dTitle')
         await pg.screenshot(path=f'{OUT}/4b-practice-di.png')
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
-        assert len(await pg.query_selector_all('.mock')) == 10, 'expected 10 mock cards'
+        assert len(await pg.query_selector_all('.mock')) == 10, 'expected 10 mock squares'
+        assert 'Mock' in await pg.inner_text('#nextH')   # which one depends on past local attempts
         await pg.select_option('#pMock', '0')
+
+        # 4c. mixed full mock: 36 items from across the mocks, then leave
+        counts = await pg.evaluate("(() => { const L = window.__b1.buildItems('mix'); const c = {}; L.forEach(x => c[x.t] = (c[x.t] || 0) + 1); return c; })()")
+        assert counts == {'rs': 17, 'di': 4, 'rt': 3, 'la': 12}, counts
+        await pg.click('#startMix'); await pg.wait_for_selector('text=Before you begin')
+        assert 'Mixed mock' in await pg.inner_text('#dTitle')
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+        assert await pg.is_hidden('#drv'), 'driver should close after leaving'
 
         # 5. full mock: answer the first Repeat Sentence for real, skip the rest
         await pg.click('[data-mock="0"]')
@@ -80,8 +89,15 @@ async def main():
         await pg.screenshot(path=f'{OUT}/7-results.png', full_page=True)
         await pg.click('details.it summary'); await pg.wait_for_timeout(300)
         await pg.click('#rHome'); await pg.wait_for_timeout(1500)
-        hist = await pg.inner_text('#hist')
-        assert 'Mock' in hist or 'Not yet' in hist or 'pass' in hist.lower(), hist
+        recent = await pg.inner_text('#recent')
+        assert 'Mock 1' in recent, recent
+        assert 'Mock' in await pg.inner_text('#startNext')
+        assert 'How ready' in await pg.inner_text('#ready')
+        await pg.click('#allBtn'); await pg.wait_for_timeout(400)
+        assert 'Mock 1' in await pg.inner_text('#hist')
+        await pg.click('#navAbout'); await pg.wait_for_timeout(400)
+        assert await pg.evaluate("document.querySelector('#about').open")
+        await pg.evaluate('window.scrollTo(0, 0)')
         await pg.screenshot(path=f'{OUT}/8-home-after.png', full_page=True)
         await pg.set_viewport_size({'width': 390, 'height': 844}); await pg.wait_for_timeout(300)
         await pg.screenshot(path=f'{OUT}/9-mobile.png', full_page=True)

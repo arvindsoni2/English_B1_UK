@@ -163,10 +163,11 @@ function itemsOf(M, only, mi) {
   return L;
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-/** m: mock index, or 'mix' for practice drawn from all mocks. Numbers each item within its task. */
+/** m: mock index, or 'mix' for questions drawn from all mocks (a whole mixed mock when `only` is empty). Numbers each item within its task. */
 function buildItems(m, only) {
   let L;
-  if (m === 'mix') {
+  if (m === 'mix' && !only) L = ['rs', 'di', 'rt', 'la'].flatMap(t => buildItems('mix', t));
+  else if (m === 'mix') {
     if (only === 'la') { // keep each story with its three questions
       const sets = shuffle(B.flatMap((M, mi) => M.la.map((d, s) => ({ M, mi, s }))).slice()).slice(0, 4);
       L = sets.flatMap(({ M, mi, s }, k) => itemsOf({ rs: [], di: [], rt: [], la: [M.la[s]] }, 'la', `${mi}x${s}`).map(x => ({ ...x, set: k })));
@@ -325,9 +326,10 @@ async function practiceFeedback(it) {
 }
 
 /* ---------------- run ---------------- */
+const mockName = m => m === 'mix' ? 'Mixed mock test' : `Mock test ${m + 1}`;
 async function run(m, mode, only) {
   RUN = { m, mode, only, quit: false, rate: mode === 'practice' ? +$('#pRate').value : 1, items: mode === 'check' ? [] : buildItems(m, only), t0: Date.now() };
-  openDrv(mode === 'mock' ? `Mock test ${m + 1}` : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (${m === 'mix' ? 'mixed questions' : `Mock ${m + 1} questions`})`);
+  openDrv(mode === 'mock' ? mockName(m) : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (${m === 'mix' ? 'mixed questions' : `Mock ${m + 1} questions`})`);
   try { await Mic.init(); }
   catch (e) {
     $('#dItem').textContent = 'Microphone';
@@ -368,7 +370,7 @@ const pillCls = v => v === 'Likely pass' ? 'p' : v === 'Borderline' ? 'b' : 'f';
 async function results(R) {
   window.scrollTo(0, 0); $('#home').style.display = 'none';
   const el = $('#res'); el.classList.add('on');
-  el.innerHTML = `<section class="band verdict"><div class="wrap"><h1 style="font-size:32px">Mock test ${R.m + 1}: marking your answers…</h1><p>Scoring pronunciation and content. This usually takes under a minute.</p></div></section>`;
+  el.innerHTML = `<section class="band verdict"><div class="wrap"><h1 style="font-size:32px">${mockName(R.m)}: marking your answers…</h1><p>Scoring pronunciation and content. This usually takes under a minute.</p></div></section>`;
   const I = R.items;
   await Promise.all(I.map(async it => { it.as = await it.assessP; }));
   let pri = [], markErr = '';
@@ -380,10 +382,10 @@ async function results(R) {
   const pron = { accuracy: avg(scored.map(x => x.as.scores.accuracy)), fluency: avg(scored.map(x => x.as.scores.fluency)), prosody: avg(scored.map(x => x.as.scores.prosody)) };
   const bad = {}; I.forEach(x => (x.as.words || []).forEach(w => { if (w.err === 'Mispronunciation' || (w.err === 'None' && w.acc < 60)) { const k = w.w.toLowerCase(); bad[k] = (bad[k] || 0) + 1; } }));
   const badWords = Object.entries(bad).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
-  const att = { at: Date.now(), mock: R.m + 1, sc, overall, verdict: vt, pri, pron, badWords, mins: Math.round((Date.now() - R.t0) / 60000) };
+  const att = { at: Date.now(), mock: R.m === 'mix' ? 'Mixed' : R.m + 1, sc, overall, verdict: vt, pri, pron, badWords, mins: Math.round((Date.now() - R.t0) / 60000) };
   saveAttempt(att);
   el.innerHTML = `<section class="band verdict"><div class="wrap vgrid">
-    <div><p style="margin:0 0 6px;opacity:.9">Mock test ${R.m + 1} · ${att.mins} min</p><div class="big">${vt}</div><p style="margin:10px 0 0;font-size:20px">Overall estimate <b>${overall ?? '–'}</b> / 100</p>
+    <div><p style="margin:0 0 6px;opacity:.9">${mockName(R.m)}, ${att.mins} min</p><div class="big">${vt}</div><p style="margin:10px 0 0;font-size:20px">Overall estimate <b>${overall ?? '–'}</b> / 100</p>
       <p class="small" style="color:#fff;opacity:.85">This is an estimate. The real test is marked pass or fail by Pearson's own system.${markErr ? ' Content marking failed this time (' + esc(markErr) + '), so those scores use pronunciation only.' : ''}</p></div>
     <div class="bars">${['rs', 'di', 'rt', 'la'].map(t => `<div class="bar"><div class="h"><span>${SEC[t]}</span><span>${sc[t] ?? 'Not scored'}</span></div><div class="tr"><i style="width:${sc[t] || 0}%"></i></div></div>`).join('')}</div>
   </div></section>
@@ -394,9 +396,9 @@ async function results(R) {
       <div class="panel"><h2>Practise these next</h2>${pri.length ? `<ol style="margin:0;padding-left:22px">${pri.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : '<p class="small">No suggestions this time.</p>'}</div>
     </div>
     <div class="panel"><h2>Review every answer</h2>${['rs', 'di', 'rt', 'la'].map(t => `<h3 style="font-size:19px;margin:18px 0 4px">${SEC[t]}</h3>` + I.filter(x => x.t === t).map(review).join('')).join('')}</div>
-    <div class="row" style="margin-top:20px"><button class="btn pri" id="rHome">Back to start</button><button class="btn" id="rAgain">Retake mock ${R.m + 1}</button></div>
+    <div class="row" style="margin-top:20px"><button class="btn pri" id="rHome">Back to start</button><button class="btn" id="rAgain">${R.m === 'mix' ? 'Take another mixed mock' : `Retake mock ${R.m + 1}`}</button></div>
   </div></section>`;
-  $('#rHome').onclick = () => { el.classList.remove('on'); el.innerHTML = ''; $('#home').style.display = ''; loadHist(); };
+  $('#rHome').onclick = () => { el.classList.remove('on'); el.innerHTML = ''; $('#home').style.display = ''; window.scrollTo(0, 0); loadHist(); };
   $('#rAgain').onclick = () => { el.classList.remove('on'); el.innerHTML = ''; $('#home').style.display = ''; run(R.m, 'mock'); };
 }
 function review(x) {
@@ -417,18 +419,86 @@ async function loadHist() {
   if (!L.length) { try { L = JSON.parse(localStorage.getItem('b1.att') || '[]'); } catch (e) {} }
   renderHist(L);
 }
+const TASKS = {
+  rs: 'Listen to a sentence, then say it back exactly. 17 in a mock.',
+  di: 'Talk about a photo: 25 s to prepare, 40 s to speak. 4 in a mock.',
+  rt: 'Listen to a short story, then tell it in your own words. 3 in a mock.',
+  la: 'Hear a short story and answer 3 questions about it. 4 stories in a mock.'
+};
+const VWORD = { 'Likely pass': 'Likely pass', Borderline: 'Borderline, getting close', 'Not yet': 'Not ready yet' };
+const mockLabel = a => a.mock === 'Mixed' ? 'Mixed mock' : `Mock ${a.mock}`;
+const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+let NEXTM = 0;
+/** Draws the home dashboard from past attempts (newest first). */
 function renderHist(L) {
+  L = (L || []).filter(a => a && a.sc);
+  const n = v => v == null ? '–' : esc(v);
   const last = {}; L.forEach(a => { if (!last[a.mock]) last[a.mock] = a; });
-  $('#mocks').innerHTML = B.map((M, i) => {
-    const a = last[i + 1];
-    return `<div class="mock"><h3>Mock ${i + 1}</h3><div class="small">${M.rs.length + M.di.length + M.rt.length + M.la.length * 3} questions · ~25 min</div>
-    <div class="last">${a ? `Last attempt: <span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span> ${esc(a.overall)}/100` : 'Not attempted yet'}</div><button class="btn pri" data-mock="${i}">Start</button></div>`;
+
+  // Next step: the first mock not taken yet, else the one with the lowest last score
+  let nx = B.findIndex((_, i) => !last[i + 1]); const allDone = nx < 0;
+  if (allDone) nx = B.reduce((m, _, i) => (last[i + 1].overall ?? 0) < (last[m + 1].overall ?? 0) ? i : m, 0);
+  NEXTM = nx;
+  $('#nextH').textContent = allDone ? `Retake Mock ${nx + 1}` : `Mock ${nx + 1} is next`;
+  $('#nextP').textContent = allDone ? `You have taken all 10 mocks. Mock ${nx + 1} has your lowest score. It takes about 25 minutes.`
+    : `${L.length ? 'A' : 'Start with a'} full timed test, like the real one. It takes about 25 minutes. Wear headphones and sit somewhere quiet.`;
+  $('#startNext').textContent = `${allDone ? 'Retake' : 'Start'} Mock ${nx + 1}`;
+  $('#mocks').innerHTML = B.map((_, i) => {
+    const a = last[i + 1], c = i === nx ? 'nx' : a ? pillCls(a.verdict) : '';
+    const note = i === nx ? 'Next' : a ? (a.overall ?? '–') : 'To do';
+    const lab = `Start Mock ${i + 1}. ` + (a ? `Last result: ${a.verdict}, ${a.overall ?? 'no score'}.` : 'Not taken yet.');
+    return `<li><button class="mock ${c}" data-mock="${i}" aria-label="${esc(lab)}" title="${esc(lab)}">${i + 1}</button><span class="note ${c}" aria-hidden="true">${esc(note)}</span></li>`;
   }).join('');
   $('#mocks').querySelectorAll('[data-mock]').forEach(b => b.onclick = () => run(+b.dataset.mock, 'mock'));
-  if (!L.length) { $('#hist').innerHTML = '<p class="small" style="margin:0">No attempts yet. Full mock scores will appear here, so you can see progress over time.</p>'; return; }
-  const f = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const n = v => v == null ? '–' : esc(v);
-  $('#hist').innerHTML = `<table class="stack"><thead><tr><th>Date</th><th>Mock</th><th class="n">Repeat</th><th class="n">Describe</th><th class="n">Retell</th><th class="n">Answer</th><th class="n">Pronunciation</th><th class="n">Overall</th><th>Result</th></tr></thead><tbody>${L.map(a => `<tr><td>${esc(f(a.at))}</td><td>${esc(a.mock)}</td>${['rs', 'di', 'rt', 'la'].map(t => `<td class="n">${n(a.sc && a.sc[t])}</td>`).join('')}<td class="n">${n(a.pron && a.pron.accuracy)}</td><td class="n"><b>${n(a.overall)}</b></td><td><span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join('')}</tbody></table>${L[0].pri && L[0].pri.length ? `<p class="small" style="margin-bottom:0"><b>Latest priorities:</b> ${L[0].pri.map(esc).join(' · ')}</p>` : ''}`;
+
+  // Readiness and task scores: average of the last 3 mocks
+  const R3 = L.slice(0, 3), ts = {};
+  Object.keys(SEC).forEach(t => { ts[t] = avg(R3.map(a => a.sc[t])); });
+  const rd = $('#ready');
+  if (!R3.length) {
+    rd.className = 'panel ready';
+    rd.innerHTML = '<h2>How ready you are</h2><p class="v">No mock taken yet</p><p>After your first mock, this shows how close you are to a likely pass.</p>';
+  } else {
+    const [vt, vc] = verdict(ts), o = avg(R3.map(a => a.overall));
+    const weak = Object.keys(ts).filter(t => ts[t] != null).sort((x, y) => ts[x] - ts[y])[0];
+    rd.className = 'panel ready ' + vc;
+    rd.innerHTML = `<h2>How ready you are</h2><p class="v">${VWORD[vt]}</p>
+      <p>${R3.length === 1 ? 'Your last mock scored' : `Your last ${R3.length} mocks average`} ${n(o)}. A likely pass needs 60 or more on average, with no task below 45.</p>
+      <p>${weak && ts[weak] < 60 ? `${SEC[weak]} is holding you back. Practise it before your next mock.` : 'All four tasks are at 60 or more. Keep taking mocks to stay there.'}</p>`;
+  }
+
+  // Practise one task, weakest first
+  const has = Object.values(ts).some(v => v != null), order = Object.keys(SEC);
+  if (has) order.sort((x, y) => (ts[x] ?? 101) - (ts[y] ?? 101));
+  $('#tasksNote').textContent = has ? 'Weakest first, from your last mocks. The line on each bar is the pass mark of 60. Practice lets you replay audio, slow it down and try again.'
+    : 'Practice lets you replay audio, slow it down and try again. You get feedback after every answer.';
+  $('#tasks').innerHTML = order.map((t, k) => {
+    const v = ts[t];
+    return `<div class="trow"><div class="tn"><b>${SEC[t]}</b>${k === 0 && v != null && v < 60 ? '<span class="tag">Start here</span>' : ''}<div>${TASKS[t]}</div></div>
+      ${has ? `<div class="tbar">${v == null ? '<span class="none">No score yet</span>' : `<div class="tr" role="img" aria-label="${SEC[t]}: ${v} out of 100. Pass mark 60."><i class="${v >= 60 ? 'ok' : ''}" style="width:${Math.min(100, v)}%"></i><s></s></div><span class="num">${v}</span>`}</div>` : ''}
+      <button class="btn out" data-t="${t}">Practise</button></div>`;
+  }).join('');
+  $('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const v = $('#pMock').value; run(v === 'mix' ? 'mix' : +v, 'practice', b.dataset.t); });
+
+  // Work on next: tips and words from the latest mock
+  const lp = L[0];
+  $('#pri').innerHTML = !lp ? '<p class="small" style="margin:0">After a mock, the examiner\'s top tips and your words to practise show here.</p>'
+    : (lp.pri && lp.pri.length ? `<ol>${lp.pri.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : '<p class="small" style="margin:0">No tips from your last mock.</p>')
+    + (lp.badWords && lp.badWords.length ? `<p class="k" style="margin:16px 0 6px">Words to practise. Click a word to hear it in a British voice.</p><div>${lp.badWords.slice(0, 10).map(w => `<button class="wordbtn" data-act="word" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '');
+
+  // Recent results, and the full table on request
+  const fd = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  $('#recent').innerHTML = L.length ? L.slice(0, 3).map(a => `<div class="rrow"><span class="d">${esc(fd(a.at))}</span><span class="m">${esc(mockLabel(a))}</span><span class="o">${n(a.overall)}</span><span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span></div>`).join('')
+    : '<p class="small" style="margin:0">No results yet. Your mock scores will show here.</p>';
+  $('#allBtn').hidden = !L.length;
+  if (!L.length) { $('#hist').innerHTML = '<p class="small" style="margin:0">No results yet. Your mock scores will show here, so you can see progress over time.</p>'; return; }
+  const f = d => fd(d) + ' ' + new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  $('#hist').innerHTML = `<table class="stack"><thead><tr><th>Date</th><th>Mock</th><th class="n">Repeat</th><th class="n">Describe</th><th class="n">Retell</th><th class="n">Answer</th><th class="n">Pronunciation</th><th class="n">Overall</th><th>Result</th></tr></thead><tbody>${L.map(a => `<tr><td>${esc(f(a.at))}</td><td>${esc(mockLabel(a))}</td>${['rs', 'di', 'rt', 'la'].map(t => `<td class="n">${n(a.sc[t])}</td>`).join('')}<td class="n">${n(a.pron && a.pron.accuracy)}</td><td class="n"><b>${n(a.overall)}</b></td><td><span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+function showAll(open) {
+  const s = $('#allRes'), b = $('#allBtn');
+  s.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Hide all results' : 'See all results';
+  if (open) s.scrollIntoView({ behavior: smooth(), block: 'start' });
 }
 
 /* Label table cells for the stacked phone layout */
@@ -437,17 +507,19 @@ new MutationObserver(labelTables).observe(document.body, { childList: true, subt
 
 /* ---------------- boot ---------------- */
 function chips() {
-  const c = [];
-  c.push(ST.azure ? '<span class="chip"><b>British audio and pronunciation:</b> ready</span>' : ST.mock ? '<span class="chip warn">Test mode: scores are made up</span>' : '<span class="chip warn"><b>Azure speech isn\'t set up</b>, so answers can\'t be scored yet</span>');
   const mk = { anthropic: 'Claude', opencode: 'OpenCode', 'workers-ai': 'Cloudflare Workers AI', mock: 'test mode', none: 'not set up' }[ST.marker] || ST.marker;
-  c.push(`<span class="chip"><b>Content marking:</b> ${esc(mk)}</span>`);
-  $('#chips').innerHTML = c.join('');
+  const sp = ST.azure ? 'British audio and pronunciation scoring are ready.' : ST.mock ? 'Test mode, so scores are made up.' : "Azure speech isn't set up.";
+  $('#chips').textContent = `Setup: ${sp} Content marking: ${mk}.`;
+  const w = $('#warn'); w.hidden = !!ST.azure;
+  w.textContent = ST.mock ? 'Test mode: scores are made up.' : "Speech scoring isn't set up yet, so your answers can't be scored.";
 }
-const TT = { rs: '17 sentences · word accuracy and pronunciation', di: '4 photos · examiner feedback', rt: '3 stories · examiner feedback', la: '4 stories, 12 questions' };
-$('#tasks').innerHTML = Object.keys(SEC).map(t => `<button class="task" data-t="${t}"><b>${SEC[t]}</b><span>${TT[t]}</span></button>`).join('');
-$('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const v = $('#pMock').value; run(v === 'mix' ? 'mix' : +v, 'practice', b.dataset.t); });
 $('#pMock').innerHTML = '<option value="mix">Mixed (all 10 mocks)</option>' + B.map((_, i) => `<option value="${i}">Mock ${i + 1}</option>`).join('');
 $('#micCheck').onclick = () => run(0, 'check');
+$('#startNext').onclick = () => run(NEXTM, 'mock');
+$('#startMix').onclick = () => run('mix', 'mock');
+$('#allBtn').onclick = () => showAll($('#allRes').hidden);
+$('#navAll').onclick = e => { e.preventDefault(); showAll(true); };
+$('#navAbout').onclick = e => { e.preventDefault(); const d = $('#about'); d.open = true; d.scrollIntoView({ behavior: smooth(), block: 'start' }); };
 async function boot() {
   try { ST = await (await fetch('/api/status', { credentials: 'same-origin' })).json(); } catch (e) {}
   if (ST.passcode && !ST.authed) { showGate(); renderHist([]); return; }
