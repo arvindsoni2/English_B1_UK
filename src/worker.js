@@ -5,6 +5,7 @@
  *   GET  /api/status            -> what is configured (no secrets)
  *   POST /api/login {code}      -> sets the passcode cookie
  *   GET  /api/tts?t=&v=         -> audio/mpeg, British neural voice (Azure), cached in KV
+ *   GET  /api/img?id=photo-…    -> Describe Image photo from Unsplash, cached in KV
  *   POST /api/assess?ref=       -> body: 16 kHz mono PCM WAV. Azure pronunciation assessment.
  *   POST /api/mark {items}      -> content marking by an LLM (Anthropic / OpenCode / Workers AI)
  *   GET  /api/attempts          -> past mock results (D1)
@@ -76,6 +77,24 @@ async function tts(url, env, ctx) {
   if (!r.ok) return json({ error: `Azure text-to-speech failed (${r.status})` }, 502);
   const buf = await r.arrayBuffer();
   if (env.AUDIO) ctx.waitUntil(env.AUDIO.put(key, buf));
+  return new Response(buf, { headers });
+}
+
+/* ---------------- photos (Unsplash, cached) ---------------- */
+const PHOTO_ID = /^photo-\d{9,16}-[0-9a-f]{8,16}$/;
+const MOCK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="853"><rect width="100%" height="100%" fill="#9ab"/><text x="50%" y="50%" font-size="48" text-anchor="middle" fill="#fff">Test photo</text></svg>';
+async function img(url, env, ctx) {
+  const id = url.searchParams.get('id') || '';
+  if (!PHOTO_ID.test(id)) return json({ error: 'Unknown photo' }, 400);
+  if (env.MOCK === '1') return new Response(MOCK_SVG, { headers: { 'content-type': 'image/svg+xml' } });
+  const headers = { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=604800' };
+  const key = 'img:v1:' + id;
+  const cached = env.AUDIO ? await env.AUDIO.get(key, 'arrayBuffer') : null;
+  if (cached) return new Response(cached, { headers });
+  const r = await fetch(`https://images.unsplash.com/${id}?w=1280&q=80&fm=jpg&fit=max`, { headers: { 'User-Agent': 'english-b1-uk' } });
+  if (!r.ok) return json({ error: `Photo unavailable (${r.status})` }, 502);
+  const buf = await r.arrayBuffer();
+  if (env.AUDIO && buf.byteLength < 5 * 1024 * 1024) ctx.waitUntil(env.AUDIO.put(key, buf));
   return new Response(buf, { headers });
 }
 
@@ -218,6 +237,15 @@ function extractJson(text) {
   if (a < 0 || b <= a) throw new Error('Marker did not return JSON');
   return JSON.parse(s.slice(a, b + 1));
 }
+const MARK_SCHEMA = {
+  type: 'object',
+  properties: {
+    items: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, score: { type: 'integer' }, feedback: { type: 'string' }, fix: { type: 'string' } }, required: ['id', 'score', 'feedback', 'fix'] } },
+    priorities: { type: 'array', items: { type: 'string' } }
+  },
+  required: ['items']
+};
+const modelFor = (env, fallback) => (env.MARK_MODEL && !env.MARK_MODEL.startsWith('@') ? env.MARK_MODEL : fallback);
 function provider(env) {
   if (env.MARK_PROVIDER) return env.MARK_PROVIDER;
   if (env.ANTHROPIC_API_KEY) return 'anthropic';
@@ -230,7 +258,7 @@ async function callModel(env, prompt) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MARK_MODEL || 'claude-sonnet-5-5', max_tokens: 4000, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: modelFor(env, 'claude-sonnet-5-5'), max_tokens: 4000, messages: [{ role: 'user', content: prompt }] })
     });
     if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const o = await r.json();
@@ -241,17 +269,23 @@ async function callModel(env, prompt) {
     const r = await fetch(`${base}/chat/completions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${env.OPENCODE_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MARK_MODEL || 'glm-5.2', messages: [{ role: 'user', content: prompt }], max_tokens: 4000 })
+      body: JSON.stringify({ model: modelFor(env, 'glm-5.2'), messages: [{ role: 'user', content: prompt }], max_tokens: 4000 })
     });
     if (!r.ok) throw new Error(`OpenCode ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const o = await r.json();
     return o.choices?.[0]?.message?.content || '';
   }
   if (p === 'workers-ai') {
-    const o = await env.AI.run(env.MARK_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
-      messages: [{ role: 'user', content: prompt }], max_tokens: 3500, response_format: { type: 'json_object' }
-    });
-    return o.response ?? o;
+    // MARK_MODEL is only used here if it is a Workers AI model id (they start with "@")
+    const model = env.MARK_MODEL && env.MARK_MODEL.startsWith('@') ? env.MARK_MODEL : '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+    const base = { messages: [{ role: 'system', content: 'You are a fair, experienced English examiner. Reply with JSON only.' }, { role: 'user', content: prompt }], max_tokens: 3500, temperature: 0.2 };
+    try {
+      const o = await env.AI.run(model, { ...base, response_format: { type: 'json_schema', json_schema: MARK_SCHEMA } });
+      return o.response ?? o;
+    } catch (e) { // "JSON Mode couldn't be met": retry once without it and parse the text
+      const o = await env.AI.run(model, base);
+      return o.response ?? o;
+    }
   }
   throw new Error('No marking model is configured');
 }
@@ -321,6 +355,7 @@ export default {
       // `return await` so a failure inside a handler is caught below and returned as JSON
       switch (route) {
         case 'GET /api/tts': return await tts(url, env, ctx);
+        case 'GET /api/img': return await img(url, env, ctx);
         case 'POST /api/assess': return await assess(req, url, env);
         case 'POST /api/mark': return await mark(req, env);
         case 'GET /api/attempts': return await listAttempts(env);

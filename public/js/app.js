@@ -10,6 +10,10 @@ const INSTR = {
   rt: 'You will hear a short story. After listening, retell the story in your own words. You will have 30 seconds to speak.',
   la: 'You will hear a short story, then three questions about it. Give a simple, short answer to each question. Often one word or a few words is enough.'
 };
+const P = window.PHOTOS;
+const imgSrc = name => '/api/img?id=' + encodeURIComponent(P[name].id);
+const photoHtml = (name, cls = 'pic') => `<div class="${cls}"><img src="${imgSrc(name)}" alt="Photo to describe" decoding="async"></div>`;
+const credit = name => `<p class="small" style="margin:4px 0 0">Photo: <a href="https://unsplash.com/photos/${esc(P[name].page)}" target="_blank" rel="noopener">Unsplash</a></p>`;
 const MIC_SENTENCE = 'I am taking this test to show my English speaking and listening skills.';
 let ST = { azure: false, marker: 'none', mock: false };
 
@@ -53,7 +57,7 @@ function audioUrl(text, vi = 0) {
   return audioCache.get(k);
 }
 const promptsOf = it => !it ? [] : it.t === 'rs' ? [[it.text, it.n]] : it.t === 'rt' ? [[it.text, it.n + 1]] : it.t === 'la' ? (it.q === 0 ? [[it.story, it.set], [it.qText, it.set + 2]] : [[it.qText, it.set + 2]]) : [];
-const preload = it => promptsOf(it).forEach(([t, v]) => audioUrl(t, v).catch(() => {}));
+const preload = it => { promptsOf(it).forEach(([t, v]) => audioUrl(t, v).catch(() => {})); if (it && it.t === 'di') { const im = new Image(); im.src = imgSrc(it.photo); } };
 let gbVoice = null;
 const pickV = () => { try { const v = speechSynthesis.getVoices(); gbVoice = v.find(x => x.lang === 'en-GB') || v.find(x => /^en/.test(x.lang)) || null; } catch (e) {} };
 if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
@@ -142,7 +146,7 @@ async function runItem(it, next) {
   const H = header(it);
   preload(it); preload(next);
   if (it.t === 'rs') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n); beep(); return record(15); }
-  if (it.t === 'di') { card(H + `<div class="pic">${SCENES(it.scene)}</div>`); await countdown(25, 'Recording begins in'); beep(); return record(40); }
+  if (it.t === 'di') { card(H + photoHtml(it.photo)); await countdown(25, 'Recording begins in'); beep(); return record(40); }
   if (it.t === 'rt') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n + 1); await countdown(10, 'Recording begins in'); beep(); return record(30); }
   if (it.t === 'la') {
     card(H + `<div class="qnum">${[0, 1, 2].map(i => `<i class="${i <= it.q ? 'on' : ''}"></i>`).join('')}</div><p style="margin:0"><b>Question ${it.q + 1} of 3</b></p>`);
@@ -150,12 +154,30 @@ async function runItem(it, next) {
     await playing(it.qText, it.set + 2); beep(); return record(10);
   }
 }
+function itemsOf(M, only, mi) {
+  const L = [], tag = mi == null ? '' : `m${mi}`;
+  if (!only || only === 'rs') M.rs.forEach((t, i) => L.push({ t: 'rs', id: `${tag}rs${i}`, text: t }));
+  if (!only || only === 'di') M.di.forEach((d, i) => L.push({ t: 'di', id: `${tag}di${i}`, photo: d.photo, keys: P[d.photo].keys, model: P[d.photo].model }));
+  if (!only || only === 'rt') M.rt.forEach((d, i) => L.push({ t: 'rt', id: `${tag}rt${i}`, text: d.text, keys: d.keys, model: d.model }));
+  if (!only || only === 'la') M.la.forEach((d, s) => d.qs.forEach((q, qi) => L.push({ t: 'la', id: `${tag}la${s}_${qi}`, story: d.text, qText: q.q, exp: q.a, set: s, q: qi })));
+  return L;
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/** m: mock index, or 'mix' for practice drawn from all mocks. Numbers each item within its task. */
 function buildItems(m, only) {
-  const M = B[m], L = [];
-  if (!only || only === 'rs') M.rs.forEach((t, i) => L.push({ t: 'rs', id: `rs${i}`, text: t, n: i + 1, of: M.rs.length }));
-  if (!only || only === 'di') M.di.forEach((d, i) => L.push({ t: 'di', id: `di${i}`, scene: d.scene, keys: d.keys, model: d.model, n: i + 1, of: M.di.length }));
-  if (!only || only === 'rt') M.rt.forEach((d, i) => L.push({ t: 'rt', id: `rt${i}`, text: d.text, keys: d.keys, model: d.model, n: i + 1, of: M.rt.length }));
-  if (!only || only === 'la') M.la.forEach((d, s) => d.qs.forEach((q, qi) => L.push({ t: 'la', id: `la${s}_${qi}`, story: d.text, qText: q.q, exp: q.a, set: s, q: qi, n: s * 3 + qi + 1, of: M.la.length * 3 })));
+  let L;
+  if (m === 'mix') {
+    if (only === 'la') { // keep each story with its three questions
+      const sets = shuffle(B.flatMap((M, mi) => M.la.map((d, s) => ({ M, mi, s }))).slice()).slice(0, 4);
+      L = sets.flatMap(({ M, mi, s }, k) => itemsOf({ rs: [], di: [], rt: [], la: [M.la[s]] }, 'la', `${mi}x${s}`).map(x => ({ ...x, set: k })));
+    } else {
+      const n = { rs: 17, di: 4, rt: 3 }[only];
+      L = shuffle(B.flatMap((M, mi) => itemsOf(M, only, mi))).slice(0, n);
+    }
+  } else L = itemsOf(B[m], only);
+  const counts = {}, totals = {};
+  L.forEach(x => { totals[x.t] = (totals[x.t] || 0) + 1; });
+  L.forEach(x => { counts[x.t] = (counts[x.t] || 0) + 1; x.n = counts[x.t]; x.of = totals[x.t]; });
   return L;
 }
 function startClock() { const t0 = Date.now(); clearInterval(clockIv); clockIv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('#dClock').textContent = `Time ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500); }
@@ -295,7 +317,7 @@ async function practiceFeedback(it) {
   if (it.t !== 'rs' && it.as.transcript) { try { await markItems([it], false); } catch (e) { it.mk = { score: null, feedback: 'Marking did not work this time: ' + (e.message || e.code), fix: '' }; } }
   else if (it.t !== 'rs') await markItems([it], false);
   combine(it);
-  fb.outerHTML = feedbackHtml(it);
+  fb.outerHTML = feedbackHtml(it) + (it.t === 'di' ? credit(it.photo) : '');
   const btns = $('#dBtns'); btns.innerHTML = '';
   const again = document.createElement('button'); again.className = 'btn'; again.textContent = 'Try again';
   btns.append(again, NEXT);
@@ -305,7 +327,7 @@ async function practiceFeedback(it) {
 /* ---------------- run ---------------- */
 async function run(m, mode, only) {
   RUN = { m, mode, only, quit: false, rate: mode === 'practice' ? +$('#pRate').value : 1, items: mode === 'check' ? [] : buildItems(m, only), t0: Date.now() };
-  openDrv(mode === 'mock' ? `Mock test ${m + 1}` : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (Mock ${m + 1} questions)`);
+  openDrv(mode === 'mock' ? `Mock test ${m + 1}` : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (${m === 'mix' ? 'mixed questions' : `Mock ${m + 1} questions`})`);
   try { await Mic.init(); }
   catch (e) {
     $('#dItem').textContent = 'Microphone';
@@ -381,7 +403,7 @@ function review(x) {
   const title = x.t === 'rs' ? x.text : x.t === 'di' ? `Picture ${x.n}` : x.t === 'rt' ? `Story ${x.n}` : x.qText;
   const cls = x.score == null ? '' : x.score >= 60 ? 'p' : x.score >= 45 ? 'b' : 'f';
   return `<details class="it"><summary><span>${esc(title)}</span><span class="pill ${cls}">${x.score ?? '–'}</span></summary>
-   ${x.t === 'di' ? `<div class="pic" style="max-width:420px;margin:8px 0 0">${SCENES(x.scene)}</div>` : ''}${feedbackHtml(x)}</details>`;
+   ${x.t === 'di' ? photoHtml(x.photo, 'pic small-pic') + credit(x.photo) : ''}${feedbackHtml(x)}</details>`;
 }
 
 /* ---------------- progress ---------------- */
@@ -399,8 +421,8 @@ function renderHist(L) {
   const last = {}; L.forEach(a => { if (!last[a.mock]) last[a.mock] = a; });
   $('#mocks').innerHTML = B.map((M, i) => {
     const a = last[i + 1];
-    return `<div class="mock"><h3>Mock test ${i + 1}</h3><div class="small">Full test · ${M.rs.length + M.di.length + M.rt.length + M.la.length * 3} questions · about 25 minutes</div>
-    <div class="last">${a ? `Last attempt: <span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span> ${esc(a.overall)}/100` : 'Not attempted yet'}</div><button class="btn pri" data-mock="${i}">Start full mock</button></div>`;
+    return `<div class="mock"><h3>Mock ${i + 1}</h3><div class="small">${M.rs.length + M.di.length + M.rt.length + M.la.length * 3} questions · ~25 min</div>
+    <div class="last">${a ? `Last attempt: <span class="pill ${pillCls(a.verdict)}">${esc(a.verdict)}</span> ${esc(a.overall)}/100` : 'Not attempted yet'}</div><button class="btn pri" data-mock="${i}">Start</button></div>`;
   }).join('');
   $('#mocks').querySelectorAll('[data-mock]').forEach(b => b.onclick = () => run(+b.dataset.mock, 'mock'));
   if (!L.length) { $('#hist').innerHTML = '<p class="small" style="margin:0">No attempts yet. Full mock scores will appear here, so you can see progress over time.</p>'; return; }
@@ -421,9 +443,10 @@ function chips() {
   c.push(`<span class="chip"><b>Content marking:</b> ${esc(mk)}</span>`);
   $('#chips').innerHTML = c.join('');
 }
-const TT = { rs: '17 sentences · word accuracy and pronunciation', di: '4 pictures · examiner feedback', rt: '3 stories · examiner feedback', la: '4 stories, 12 questions' };
+const TT = { rs: '17 sentences · word accuracy and pronunciation', di: '4 photos · examiner feedback', rt: '3 stories · examiner feedback', la: '4 stories, 12 questions' };
 $('#tasks').innerHTML = Object.keys(SEC).map(t => `<button class="task" data-t="${t}"><b>${SEC[t]}</b><span>${TT[t]}</span></button>`).join('');
-$('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => run(+$('#pMock').value, 'practice', b.dataset.t));
+$('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const v = $('#pMock').value; run(v === 'mix' ? 'mix' : +v, 'practice', b.dataset.t); });
+$('#pMock').innerHTML = '<option value="mix">Mixed (all 10 mocks)</option>' + B.map((_, i) => `<option value="${i}">Mock ${i + 1}</option>`).join('');
 $('#micCheck').onclick = () => run(0, 'check');
 async function boot() {
   try { ST = await (await fetch('/api/status', { credentials: 'same-origin' })).json(); } catch (e) {}
