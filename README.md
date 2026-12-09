@@ -25,7 +25,7 @@ already exist, and their ids are in `wrangler.jsonc`.
 
 1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** → `arvindsoni2/English_B1_UK`.
    Keep the default deploy command (`npx wrangler deploy`). Every merge to `main` then deploys.
-2. In the Worker → **Settings → Variables and Secrets**, add these as **Secrets**:
+2. In the Worker → **Settings → Variables and Secrets**, add these as **Secrets**. The names must match exactly (capitals and underscores); the site only looks for these names:
 
 | Name | Value |
 |---|---|
@@ -40,7 +40,7 @@ The Worker picks automatically: `ANTHROPIC_API_KEY`, then `OPENCODE_API_KEY`, th
 | Option | What you set | Notes |
 |---|---|---|
 | Claude API | `ANTHROPIC_API_KEY` (from console.anthropic.com) | Best feedback. Default model `claude-sonnet-5-5`. A chat subscription login can't be used by a server; it needs a Console API key. Max, Ultra and Team plans include monthly API credits for a key from the linked Console organisation. |
-| OpenCode Go | `OPENCODE_API_KEY` and the variable `MARK_MODEL` (a Go model id) | Uses `https://opencode.ai/zen/go/v1`. |
+| OpenCode Go | `OPENCODE_API_KEY` | Uses `https://opencode.ai/zen/go/v1` with `glm-5.2`. To try another Go model (e.g. `kimi-k3`), add a variable `MARK_MODEL`. |
 | Workers AI | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with `MARK_MODEL`. |
 
 ## Local development

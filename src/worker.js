@@ -237,12 +237,11 @@ async function callModel(env, prompt) {
     return (o.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
   }
   if (p === 'opencode') {
-    if (!env.MARK_MODEL) throw new Error('Set MARK_MODEL to an OpenCode Go model id');
     const base = env.OPENCODE_BASE_URL || 'https://opencode.ai/zen/go/v1';
     const r = await fetch(`${base}/chat/completions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${env.OPENCODE_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MARK_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 4000 })
+      body: JSON.stringify({ model: env.MARK_MODEL || 'glm-5.2', messages: [{ role: 'user', content: prompt }], max_tokens: 4000 })
     });
     if (!r.ok) throw new Error(`OpenCode ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const o = await r.json();
