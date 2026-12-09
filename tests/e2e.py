@@ -33,6 +33,15 @@ async def main():
         assert await pg.is_hidden('#gate'), 'gate should close'
         await pg.screenshot(path=f'{OUT}/1-home.png', full_page=True)
 
+        # 1b. light by default; the switch turns dark on, is remembered, and turns it off again
+        theme = lambda: pg.evaluate('document.documentElement.dataset.theme')
+        assert await theme() == 'light'
+        await pg.click('#themeBtn'); assert await theme() == 'dark'
+        assert 'Light mode' in await pg.inner_text('#themeBtn')
+        await pg.reload(); await pg.wait_for_timeout(800); assert await theme() == 'dark', 'dark should be remembered'
+        await pg.screenshot(path=f'{OUT}/1b-home-dark.png', full_page=True)
+        await pg.click('#themeBtn'); assert await theme() == 'light'
+
         # 2. microphone check
         await pg.click('#micCheck'); await pg.wait_for_selector('#eqMic')
         await pg.click('#eqMic'); await pg.wait_for_selector('text=We heard', timeout=20000)

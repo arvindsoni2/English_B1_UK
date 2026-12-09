@@ -515,6 +515,16 @@ function chips() {
 }
 $('#pMock').innerHTML = '<option value="mix">Mixed (all 10 mocks)</option>' + B.map((_, i) => `<option value="${i}">Mock ${i + 1}</option>`).join('');
 $('#micCheck').onclick = () => run(0, 'check');
+/* Light or dark: light unless the person picks dark. Saved on this device. */
+function setTheme(t, save) {
+  document.documentElement.dataset.theme = t;
+  if (save) { try { localStorage.setItem('b1.theme', t); } catch (e) {} }
+  const b = $('#themeBtn'), other = t === 'dark' ? 'light' : 'dark';
+  b.querySelector('span').textContent = other === 'dark' ? 'Dark mode' : 'Light mode';
+  b.setAttribute('aria-label', `Switch to ${other} mode`);
+}
+setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+$('#themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
 $('#startNext').onclick = () => run(NEXTM, 'mock');
 $('#startMix').onclick = () => run('mix', 'mock');
 $('#allBtn').onclick = () => showAll($('#allRes').hidden);
