@@ -296,27 +296,39 @@ async function saveAttempt(req, env) {
 }
 
 /* ---------------- router ---------------- */
+/** Secrets pasted into a dashboard often carry a stray space or newline, which breaks HTTP headers. */
+function cleanEnv(env) {
+  const e = Object.create(env);
+  for (const k of ['ACCESS_CODE', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION', 'ANTHROPIC_API_KEY', 'OPENCODE_API_KEY', 'MARK_PROVIDER', 'MARK_MODEL', 'OPENCODE_BASE_URL']) {
+    if (typeof env[k] === 'string') Object.defineProperty(e, k, { value: env[k].trim() });
+  }
+  return e;
+}
+
 export default {
-  async fetch(req, env, ctx) {
+  async fetch(req, rawEnv, ctx) {
+    const env = cleanEnv(rawEnv);
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try {
       const route = `${req.method} ${url.pathname}`;
-      if (route === 'POST /api/login') return login(req, env);
+      if (route === 'POST /api/login') return await login(req, env);
       const ok = await authed(req, env);
       if (route === 'GET /api/status') {
         return json({ authed: ok, passcode: !!env.ACCESS_CODE, azure: !!(env.AZURE_SPEECH_KEY && env.AZURE_SPEECH_REGION), marker: provider(env), mock: env.MOCK === '1', db: !!env.DB });
       }
       if (!ok) return json({ error: 'passcode' }, 401);
+      // `return await` so a failure inside a handler is caught below and returned as JSON
       switch (route) {
-        case 'GET /api/tts': return tts(url, env, ctx);
-        case 'POST /api/assess': return assess(req, url, env);
-        case 'POST /api/mark': return mark(req, env);
-        case 'GET /api/attempts': return listAttempts(env);
-        case 'POST /api/attempts': return saveAttempt(req, env);
+        case 'GET /api/tts': return await tts(url, env, ctx);
+        case 'POST /api/assess': return await assess(req, url, env);
+        case 'POST /api/mark': return await mark(req, env);
+        case 'GET /api/attempts': return await listAttempts(env);
+        case 'POST /api/attempts': return await saveAttempt(req, env);
       }
       return json({ error: 'Not found' }, 404);
     } catch (e) {
+      console.error('api error', url.pathname, e && e.stack || e);
       return json({ error: String(e && e.message || e) }, 500);
     }
   }
