@@ -12,11 +12,9 @@
   ],
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
-  "vars": {
-    // Leave empty to auto-pick: ANTHROPIC_API_KEY -> anthropic, OPENCODE_API_KEY -> opencode, else workers-ai
-    "MARK_PROVIDER": "",
-    "MARK_MODEL": ""
-  }
+  // Keep variables added in the Cloudflare dashboard when a new version deploys
+  "keep_vars": true
+  // Optional variables (set in the dashboard): MARK_PROVIDER, MARK_MODEL, OPENCODE_BASE_URL
   // Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put NAME`):
   //   ACCESS_CODE, AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, ANTHROPIC_API_KEY or OPENCODE_API_KEY
 }
