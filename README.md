@@ -49,7 +49,9 @@ so the **Actions** tab on GitHub stays empty. That's expected. To see a build, o
 **Workers & Pages → english-b1-uk → Deployments**. Once Cloudflare's GitHub app has access to the repo,
 each commit also gets a Cloudflare check on GitHub.
 
-A build only starts when something new lands on `main`. If a build failed or was missed, retry it from
+Each PR also gets a **preview** build (`npx wrangler preview`) with its own URL. Previews run in test mode (see the `previews` block in `wrangler.jsonc`): scores are fake, and they never touch production data or keys.
+
+A production build only starts when something new lands on `main`. If a build failed or was missed, retry it from
 the Deployments page, or merge the next change.
 
 To check what's live, open `/api/status`: it shows which services are configured, without revealing secrets.
