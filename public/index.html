@@ -27,7 +27,7 @@
 <main id="home">
   <section class="band top"><div class="wrap">
     <h1>B1 Speaking &amp; Listening Test Simulator</h1>
-    <p>Full timed mock tests in the format of PTE Home B1, the UK test for British citizenship. You hear each prompt once in a British voice, speak your answer, and get an estimated pass or fail with feedback on content and pronunciation. This is an independent practice tool. It is not made by Pearson.</p>
+    <p>Ten full timed mock tests in the format of PTE Home B1, the UK test for British citizenship. You hear each prompt once in a British voice, speak your answer, and get an estimated pass or fail with feedback on content and pronunciation. This is an independent practice tool. It is not made by Pearson.</p>
     <div class="chips" id="chips"><span class="chip">Checking setup…</span></div>
     <div class="mocks" id="mocks"></div>
   </div></section>
@@ -37,7 +37,7 @@
       <h2>Practise one task</h2>
       <p class="small" style="margin:0">Practice mode lets you replay audio, slow it down, try again, and get feedback straight after each answer.</p>
       <div class="row" style="margin-top:14px">
-        <label class="f">Questions from<select id="pMock"><option value="0">Mock 1</option><option value="1">Mock 2</option><option value="2">Mock 3</option></select></label>
+        <label class="f">Questions from<select id="pMock"></select></label>
         <label class="f">Audio speed<select id="pRate"><option value="0.8">Slow (0.8×)</option><option value="0.9">Slower (0.9×)</option><option value="1" selected>Test speed</option></select></label>
       </div>
       <div class="tasks" id="tasks"></div>
@@ -49,6 +49,7 @@
         <li>Your browser will ask to use the microphone. Choose <b>Allow</b>.</li>
         <li>Recording starts by itself after the beep. Start speaking straight away.</li>
         <li>In a full mock, the recording stops about 3 seconds after you stop speaking, the same as the real test.</li>
+        <li>Describe Image uses real photos, like the real test. Photos are from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>.</li>
       </ul>
       <button class="btn" id="micCheck" style="margin-top:16px">Check headphones and microphone</button>
     </div>
@@ -82,7 +83,7 @@
 <main id="res"></main>
 
 <script src="/js/bank.js"></script>
-<script src="/js/scenes.js"></script>
+<script src="/js/photos.js"></script>
 <script src="/js/recorder.js"></script>
 <script src="/js/app.js"></script>
 </body>

@@ -1,10 +1,11 @@
 # English B1 UK — speaking & listening test simulator
 
-Practice simulator for **PTE Home B1**, the UK English test for British citizenship. Full timed mock
-tests and per-task practice, with British audio, real microphone recording, pronunciation scoring
+Practice simulator for **PTE Home B1**, the UK English test for British citizenship. Ten full timed mock
+tests and per-task practice (from one mock or mixed from all ten), with real photos for Describe Image, with British audio, real microphone recording, pronunciation scoring
 (Azure Speech) and examiner-style content feedback (an LLM).
 
-Independent practice tool. Not affiliated with Pearson. All questions are original.
+Independent practice tool. Not affiliated with Pearson. All questions are original. Describe Image photos are from
+[Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license); each photo is credited in the review screens.
 
 - What and why: [docs/PRD.md](docs/PRD.md)
 - How it works: [docs/architecture.md](docs/architecture.md)
@@ -40,8 +41,8 @@ The Worker picks automatically: `ANTHROPIC_API_KEY`, then `OPENCODE_API_KEY`, th
 | Option | What you set | Notes |
 |---|---|---|
 | Claude API | `ANTHROPIC_API_KEY` (from console.anthropic.com) | Best feedback. Default model `claude-sonnet-5-5`. A chat subscription login can't be used by a server; it needs a Console API key. Max, Ultra and Team plans include monthly API credits for a key from the linked Console organisation. |
-| OpenCode Go | `OPENCODE_API_KEY` | Uses `https://opencode.ai/zen/go/v1` with `glm-5.2`. To try another Go model (e.g. `kimi-k3`), add a variable `MARK_MODEL`. |
-| Workers AI | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with `MARK_MODEL`. |
+| OpenCode Go | `OPENCODE_API_KEY` | Not recommended: OpenCode says Go is for coding agents and monitors its traffic. |
+| Workers AI (current choice) | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with a `MARK_MODEL` that starts with `@cf/`. Asks for strict JSON and retries once if the model can't manage it. |
 
 ## Deploys
 Cloudflare Workers Builds deploys every merge to `main` on Cloudflare's own servers, not GitHub Actions,

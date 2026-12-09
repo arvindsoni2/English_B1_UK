@@ -53,6 +53,16 @@ async def main():
         await pg.screenshot(path=f'{OUT}/4-practice-rt.png', full_page=True)
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
 
+        # 4b. practice Describe Image with mixed questions: a photo must load
+        await pg.select_option('#pMock', 'mix'); await pg.click('[data-t=di]')
+        await pg.wait_for_selector('#dCard .pic img', timeout=15000)
+        await pg.wait_for_function("document.querySelector('#dCard .pic img').naturalWidth > 0", timeout=15000)
+        assert 'mixed questions' in await pg.inner_text('#dTitle')
+        await pg.screenshot(path=f'{OUT}/4b-practice-di.png')
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+        assert len(await pg.query_selector_all('.mock')) == 10, 'expected 10 mock cards'
+        await pg.select_option('#pMock', '0')
+
         # 5. full mock: answer the first Repeat Sentence for real, skip the rest
         await pg.click('[data-mock="0"]')
         await pg.click('#bNext')                       # before you begin

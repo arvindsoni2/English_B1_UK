@@ -12,19 +12,23 @@ flowchart LR
   subgraph Worker[Cloudflare Worker]
     AUTH[/api/login<br/>passcode cookie/]
     TTS[/api/tts/]
+    IMG[/api/img/]
     ASSESS[/api/assess/]
     MARK[/api/mark/]
     ATT[/api/attempts/]
   end
-  KV[(KV: AUDIO<br/>cached prompt MP3s)]
+  KV[(KV: AUDIO<br/>cached prompt MP3s + photos)]
+  UNS[Unsplash<br/>free-licence photos]
   D1[(D1: attempts)]
   AZT[Azure neural TTS<br/>en-GB voices]
   AZS[Azure speech-to-text +<br/>pronunciation assessment]
-  LLM[Claude API / OpenCode Go /<br/>Workers AI]
+  LLM[Workers AI (default) /<br/>Claude API]
 
   UI --> AUTH
   UI -->|prompt text| TTS --> KV
   TTS -->|cache miss| AZT
+  UI -->|Describe Image| IMG --> KV
+  IMG -->|cache miss| UNS
   MIC -->|WAV| ASSESS --> AZS
   UI -->|transcripts| MARK --> LLM
   UI --> ATT --> D1
