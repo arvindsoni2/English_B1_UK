@@ -40,9 +40,9 @@ The Worker picks automatically: `ANTHROPIC_API_KEY`, then `OPENCODE_API_KEY`, th
 
 | Option | What you set | Notes |
 |---|---|---|
-| Claude API | `ANTHROPIC_API_KEY` (from console.anthropic.com) | Best feedback. Default model `claude-sonnet-5-5`. A chat subscription login can't be used by a server; it needs a Console API key. Max, Ultra and Team plans include monthly API credits for a key from the linked Console organisation. |
+| Claude API (current choice) | `ANTHROPIC_API_KEY` (from console.anthropic.com) | Best feedback. Default model `claude-sonnet-5-5`; a `MARK_MODEL` is only used if it starts with `claude-`. A chat subscription login can't be used by a server; it needs a Console API key. Max, Ultra and Team plans include monthly API credits for a key from the linked Console organisation. |
 | OpenCode Go | `OPENCODE_API_KEY` | Not recommended: OpenCode says Go is for coding agents and monitors its traffic. |
-| Workers AI (current choice) | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with a `MARK_MODEL` that starts with `@cf/`. Asks for strict JSON and retries once if the model can't manage it. |
+| Workers AI (fallback) | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with a `MARK_MODEL` that starts with `@cf/`. Asks for strict JSON and retries once if the model can't manage it. |
 
 ## Deploys
 Cloudflare Workers Builds deploys every merge to `main` on Cloudflare's own servers, not GitHub Actions,
