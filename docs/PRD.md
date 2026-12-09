@@ -15,6 +15,8 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 - Same four tasks and counts as the real test: Repeat Sentence (17), Describe Image (4), Retell Story (3),
   Story: Listen and Answer (4 × 3 questions). Ten full mocks with original content, plus a mixed mock drawn from all ten.
 - **Strict mock**: audio once, no re-record, auto-start recording after the beep, stop on 3 s silence, no going back.
+  Next is greyed out while a prompt plays or counts down, ignores double-clicks, and every answer ends on the same
+  "Completed" screen, so a stray click can't skip a question or the Listen and Answer story.
 - **Practice mode**: one task at a time, replay, slower audio, try again, instant feedback.
 - British-English prompt audio.
 - Pronunciation and fluency scores per answer, with the words that need work.

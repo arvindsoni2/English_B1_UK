@@ -23,6 +23,10 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
         # Expected noise: Google Fonts unreachable offline, and the deliberate wrong-passcode 401.
         pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401')) and errs.append(m.text))
+        async def nxt():
+            # Next is greyed out while prompts play and ignores clicks for a moment after it turns on
+            await pg.wait_for_function("!document.querySelector('#bNext').disabled", timeout=60000)
+            await pg.wait_for_timeout(900); await pg.click('#bNext')
         await pg.goto(BASE); await pg.wait_for_timeout(800)
 
         # 1. passcode gate
@@ -46,7 +50,7 @@ async def main():
         await pg.click('#micCheck'); await pg.wait_for_selector('#eqMic')
         await pg.click('#eqMic'); await pg.wait_for_selector('text=We heard', timeout=20000)
         await pg.screenshot(path=f'{OUT}/2-miccheck.png')
-        await pg.click('#bNext'); await pg.wait_for_timeout(500)
+        await nxt(); await pg.wait_for_timeout(500)
 
         # 3. practice Repeat Sentence -> feedback
         await pg.click('[data-t=rs]')
@@ -83,17 +87,28 @@ async def main():
 
         # 5. full mock: answer the first Repeat Sentence for real, skip the rest
         await pg.click('[data-mock="0"]')
-        await pg.click('#bNext')                       # before you begin
-        await pg.wait_for_selector('#eqMic'); await pg.click('#bNext')  # equipment check -> start
-        await pg.wait_for_selector('text=in this part'); await pg.click('#bNext')  # section intro
+        await nxt()                                     # before you begin
+        await pg.wait_for_selector('#eqMic'); await nxt()  # equipment check -> start
+        await pg.wait_for_selector('text=in this part'); await nxt()  # section intro
+        await pg.wait_for_selector('text=Beginning in')
+        assert await pg.is_disabled('#bNext'), 'Next must be greyed out during the countdown'
         await pg.wait_for_selector('.status.rec', timeout=20000)
+        assert await pg.is_enabled('#bNext'), 'Next must work while recording'
         await pg.screenshot(path=f'{OUT}/5-mock-recording.png')
         await pg.wait_for_selector('text=Completed', timeout=25000)   # stopped by the silence rule or time
         await pg.screenshot(path=f'{OUT}/6-mock-completed.png')
-        for _ in range(200):
+        # a double-click on Completed must move on one question only
+        await pg.wait_for_timeout(900); await pg.dblclick('#bNext'); await pg.wait_for_timeout(1500)
+        assert '2 of 17' in await pg.inner_text('#dItem'), await pg.inner_text('#dItem')
+        assert await pg.is_disabled('#bNext'), 'Next must be greyed out while the next sentence plays'
+        # finishing an answer with Next still shows Completed, the same as when it stops by itself
+        await pg.wait_for_selector('.status.rec', timeout=20000); await pg.wait_for_timeout(1000)
+        await pg.click('#bNext'); await pg.wait_for_selector('text=Completed', timeout=5000)
+        loop = asyncio.get_event_loop(); t_end = loop.time() + 600   # the rest of the mock, clicking Next whenever it works
+        while loop.time() < t_end:
             if await pg.is_visible('#res.on'): break
-            if await pg.is_visible('#bNext'): await pg.click('#bNext')
-            await pg.wait_for_timeout(250)
+            if await pg.is_visible('#bNext') and await pg.is_enabled('#bNext'): await pg.click('#bNext')
+            await pg.wait_for_timeout(300)
         await pg.wait_for_selector('#rHome', timeout=60000)
         await pg.screenshot(path=f'{OUT}/7-results.png', full_page=True)
         await pg.click('details.it summary'); await pg.wait_for_timeout(300)

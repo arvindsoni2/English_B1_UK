@@ -92,7 +92,16 @@ const SKIP = { skip: 1 }; let cur = null, RUN = null, clockIv = null;
 function newCur() { let r; const p = new Promise(x => r = x); cur = { skipped: false, p, onSkip: null, fire() { if (this.skipped) return; this.skipped = true; r(SKIP); this.onSkip && this.onSkip(); } }; return cur; }
 async function rs(pr) { const c = cur; if (!c) return pr; const v = await Promise.race([pr, c.p]); if (c.skipped) throw SKIP; return v; }
 const wait = ms => rs(new Promise(r => setTimeout(r, ms)));
-NEXT.onclick = () => { stopAudio(); cur && cur.fire(); };
+/* Next is greyed out while a prompt plays or counts down, and ignores clicks for a moment after
+   it becomes usable, so a stray or double click can't skip a question (or the Listen and Answer story). */
+let nextReadyAt = 0;
+const lockNext = () => { NEXT.disabled = true; };
+const armNext = () => { NEXT.disabled = false; nextReadyAt = performance.now() + 800; };
+NEXT.onclick = () => {
+  if (NEXT.disabled || performance.now() < nextReadyAt) return;
+  nextReadyAt = performance.now() + 800;
+  stopAudio(); cur && cur.fire();
+};
 $('#bQuit').onclick = () => $('#dlg').showModal();
 $('#dlgStay').onclick = () => $('#dlg').close();
 $('#dlgLeave').onclick = () => { $('#dlg').close(); if (RUN) RUN.quit = true; stopAudio(); if (recFinish) recFinish('quit'); cur && cur.fire(); };
@@ -145,13 +154,15 @@ function header(it) { $('#dItem').textContent = `${SEC[it.t]} · ${it.n} of ${it
 async function runItem(it, next) {
   const H = header(it);
   preload(it); preload(next);
-  if (it.t === 'rs') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n); beep(); return record(15); }
-  if (it.t === 'di') { card(H + photoHtml(it.photo)); await countdown(25, 'Recording begins in'); beep(); return record(40); }
-  if (it.t === 'rt') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n + 1); await countdown(10, 'Recording begins in'); beep(); return record(30); }
+  lockNext(); // no skipping while the prompt plays or counts down
+  const answer = sec => { armNext(); beep(); return record(sec); };
+  if (it.t === 'rs') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n); return answer(15); }
+  if (it.t === 'di') { card(H + photoHtml(it.photo)); await countdown(25, 'Recording begins in'); return answer(40); }
+  if (it.t === 'rt') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n + 1); await countdown(10, 'Recording begins in'); return answer(30); }
   if (it.t === 'la') {
     card(H + `<div class="qnum">${[0, 1, 2].map(i => `<i class="${i <= it.q ? 'on' : ''}"></i>`).join('')}</div><p style="margin:0"><b>Question ${it.q + 1} of 3</b></p>`);
     if (it.q === 0) { await countdown(3, 'Beginning in'); await playing(it.story, it.set); } else await countdown(1, 'Next question in');
-    await playing(it.qText, it.set + 2); beep(); return record(10);
+    await playing(it.qText, it.set + 2); return answer(10);
   }
 }
 function itemsOf(M, only, mi) {
@@ -183,9 +194,9 @@ function buildItems(m, only) {
 }
 function startClock() { const t0 = Date.now(); clearInterval(clockIv); clockIv = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('#dClock').textContent = `Time ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500); }
 function openDrv(title) { $('#drv').classList.add('on'); $('#dTitle').textContent = title; document.body.style.overflow = 'hidden'; startClock(); }
-function resetBtns() { $('#dBtns').innerHTML = ''; $('#dBtns').append(NEXT); NEXT.textContent = 'Next'; }
+function resetBtns() { $('#dBtns').innerHTML = ''; $('#dBtns').append(NEXT); NEXT.textContent = 'Next'; NEXT.disabled = false; }
 function closeDrv() { $('#drv').classList.remove('on'); document.body.style.overflow = ''; clearInterval(clockIv); resetBtns(); }
-async function waitNext(label = 'Next') { NEXT.textContent = label; newCur(); await cur.p; NEXT.textContent = 'Next'; }
+async function waitNext(label = 'Next') { NEXT.textContent = label; armNext(); newCur(); await cur.p; NEXT.textContent = 'Next'; }
 
 async function equipmentCheck(final = 'Start test') {
   $('#dItem').textContent = 'Equipment check';
@@ -210,7 +221,7 @@ async function equipmentCheck(final = 'Start test') {
 async function preTest() {
   $('#dItem').textContent = 'Before you begin';
   card(`<h2>Before you begin</h2><p>This is a practice simulation of a secure English test. In the real test you agree not to share or copy any test content.</p>
-  <ul><li>The test has 4 parts: Repeat Sentence, Describe Image, Retell Story and Story: Listen and Answer.</li><li>Each recording plays only <b>once</b>, and you can't re-record an answer.</li><li>Recording starts by itself after the beep. Start speaking straight away.</li><li>The recording stops when the time runs out, or about 3 seconds after you stop talking.</li><li>Click <b>Next</b> to move on. You can't go back.</li></ul>`);
+  <ul><li>The test has 4 parts: Repeat Sentence, Describe Image, Retell Story and Story: Listen and Answer.</li><li>Each recording plays only <b>once</b>, and you can't re-record an answer.</li><li>Recording starts by itself after the beep. Start speaking straight away.</li><li>The recording stops when the time runs out, or about 3 seconds after you stop talking.</li><li>Click <b>Next</b> to finish your answer or move on. It's greyed out while audio plays. You can't go back.</li></ul>`);
   await waitNext(); if (RUN.quit) return;
   await equipmentCheck();
 }
@@ -351,7 +362,7 @@ async function run(m, mode, only) {
         if (RUN.quit) break;
         it.resp = resp || { blob: null, ms: 0 };
         it.assessP = assessItem(it); // scored in the background while the test goes on
-        if (mode === 'mock') { if (!cur.skipped) { const s = statusBox('Completed'); s.querySelector('i').style.width = '100%'; await waitNext(); } break; }
+        if (mode === 'mock') { if (!RUN.quit) { const s = statusBox('Completed'); s.querySelector('i').style.width = '100%'; await waitNext(); } break; } // same screen however the answer ended
         const a = await practiceFeedback(it); if (a !== 'again' || RUN.quit) break;
       }
     }
