@@ -43,6 +43,19 @@ The Worker picks automatically: `ANTHROPIC_API_KEY`, then `OPENCODE_API_KEY`, th
 | OpenCode Go | `OPENCODE_API_KEY` | Uses `https://opencode.ai/zen/go/v1` with `glm-5.2`. To try another Go model (e.g. `kimi-k3`), add a variable `MARK_MODEL`. |
 | Workers AI | nothing | Free daily allowance on Cloudflare. Default `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; override with `MARK_MODEL`. |
 
+## Deploys
+Cloudflare Workers Builds deploys every merge to `main` on Cloudflare's own servers, not GitHub Actions,
+so the **Actions** tab on GitHub stays empty. That's expected. To see a build, open
+**Workers & Pages → english-b1-uk → Deployments**. Once Cloudflare's GitHub app has access to the repo,
+each commit also gets a Cloudflare check on GitHub.
+
+Each PR also gets a **preview** build (`npx wrangler preview`) with its own URL. Previews run in test mode (see the `previews` block in `wrangler.jsonc`): scores are fake, and they never touch production data or keys.
+
+A production build only starts when something new lands on `main`. If a build failed or was missed, retry it from
+the Deployments page, or merge the next change.
+
+To check what's live, open `/api/status`: it shows which services are configured, without revealing secrets.
+
 ## Local development
 ```bash
 npm install

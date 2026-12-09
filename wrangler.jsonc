@@ -13,7 +13,12 @@
   "ai": { "binding": "AI" },
   "observability": { "enabled": true },
   // Keep variables added in the Cloudflare dashboard when a new version deploys
-  "keep_vars": true
+  "keep_vars": true,
+  // PR preview builds (`npx wrangler preview`) don't inherit production settings. They run in test mode:
+  // fake scoring, no secrets, no production database or audio cache.
+  "previews": {
+    "vars": { "MOCK": "1" }
+  }
   // Optional variables (set in the dashboard): MARK_PROVIDER, MARK_MODEL, OPENCODE_BASE_URL
   // Secrets (set in the Cloudflare dashboard or with `npx wrangler secret put NAME`):
   //   ACCESS_CODE, AZURE_SPEECH_KEY, AZURE_SPEECH_REGION, ANTHROPIC_API_KEY or OPENCODE_API_KEY
