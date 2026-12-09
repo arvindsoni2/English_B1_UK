@@ -22,6 +22,7 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 - Estimated pass / borderline / not yet, progress over time.
 - Home is a guided dashboard: the next mock to take, a 10-mock tracker, how ready she is, tasks weakest first,
   the latest tips, and recent results, all on one laptop screen without scrolling through long sections.
+- Light mode by default, with a switch in the header for dark mode (remembered on the device).
 - Works in Chrome, Edge and Safari, desktop and phone.
 
 ## Not in scope
