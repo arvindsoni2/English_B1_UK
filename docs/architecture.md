@@ -22,7 +22,7 @@ flowchart LR
   D1[(D1: attempts)]
   AZT[Azure neural TTS<br/>en-GB voices]
   AZS[Azure speech-to-text +<br/>pronunciation assessment]
-  LLM[Workers AI (default) /<br/>Claude API]
+  LLM[Claude API (default) /<br/>Workers AI fallback]
 
   UI --> AUTH
   UI -->|prompt text| TTS --> KV

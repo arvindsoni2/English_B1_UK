@@ -245,7 +245,11 @@ const MARK_SCHEMA = {
   },
   required: ['items']
 };
-const modelFor = (env, fallback) => (env.MARK_MODEL && !env.MARK_MODEL.startsWith('@') ? env.MARK_MODEL : fallback);
+/** MARK_MODEL only applies when it fits the provider, so a leftover value can't break marking. */
+const modelFor = (env, fallback, prefix) => {
+  const m = env.MARK_MODEL || '';
+  return m && !m.startsWith('@') && (!prefix || m.startsWith(prefix)) ? m : fallback;
+};
 function provider(env) {
   if (env.MARK_PROVIDER) return env.MARK_PROVIDER;
   if (env.ANTHROPIC_API_KEY) return 'anthropic';
@@ -258,7 +262,7 @@ async function callModel(env, prompt) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: modelFor(env, 'claude-sonnet-5-5'), max_tokens: 4000, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: modelFor(env, 'claude-sonnet-5-5', 'claude-'), max_tokens: 4000, messages: [{ role: 'user', content: prompt }] })
     });
     if (!r.ok) throw new Error(`Anthropic ${r.status}: ${(await r.text()).slice(0, 200)}`);
     const o = await r.json();
