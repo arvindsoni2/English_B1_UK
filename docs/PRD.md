@@ -24,6 +24,9 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 - Estimated pass / borderline / not yet, progress over time.
 - Home is a guided dashboard: the next mock to take, a 20-mock tracker, how ready she is, tasks weakest first,
   the latest tips, and recent results, all on one laptop screen without scrolling through long sections.
+- Word practice: every mispronounced word from all her mocks in one list. She hears each word, says it and gets a
+  pronunciation score; 80 or more takes it off the list (it comes back if a later mock flags it again). Saved on the device.
+- Progress: one small line chart per task over her last 12 mocks, with the pass mark marked.
 - Light mode by default, with a switch in the header for dark mode (remembered on the device).
 - Works in Chrome, Edge and Safari, desktop and phone.
 

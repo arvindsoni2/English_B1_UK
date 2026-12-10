@@ -339,8 +339,8 @@ async function practiceFeedback(it) {
 /* ---------------- run ---------------- */
 const mockName = m => m === 'mix' ? 'Mixed mock test' : `Mock test ${m + 1}`;
 async function run(m, mode, only) {
-  RUN = { m, mode, only, quit: false, rate: mode === 'practice' ? +$('#pRate').value : 1, items: mode === 'check' ? [] : buildItems(m, only), t0: Date.now() };
-  openDrv(mode === 'mock' ? mockName(m) : mode === 'check' ? 'Equipment check' : `Practice: ${SEC[only]} (${m === 'mix' ? 'mixed questions' : `Mock ${m + 1} questions`})`);
+  RUN = { m, mode, only, quit: false, rate: mode === 'practice' ? +$('#pRate').value : 1, items: mode === 'check' || mode === 'words' ? [] : buildItems(m, only), t0: Date.now() };
+  openDrv(mode === 'mock' ? mockName(m) : mode === 'check' ? 'Equipment check' : mode === 'words' ? 'Word practice' : `Practice: ${SEC[only]} (${m === 'mix' ? 'mixed questions' : `Mock ${m + 1} questions`})`);
   try { await Mic.init(); }
   catch (e) {
     $('#dItem').textContent = 'Microphone';
@@ -349,6 +349,7 @@ async function run(m, mode, only) {
   }
   try {
     if (mode === 'check') { await equipmentCheck('Done'); }
+    if (mode === 'words') await wordPractice(WORDS);
     if (mode === 'mock') await preTest();
     let lastT = null;
     for (let k = 0; k < RUN.items.length; k++) {
@@ -368,7 +369,7 @@ async function run(m, mode, only) {
     }
   } catch (e) { console.error(e); }
   const done = RUN; stopAudio(); closeDrv();
-  if (done.quit || mode !== 'mock') { RUN = null; return; }
+  if (done.quit || mode !== 'mock') { RUN = null; if (mode === 'words') loadHist(); return; }
   await results(done); RUN = null;
 }
 
@@ -439,7 +440,92 @@ const TASKS = {
 const VWORD = { 'Likely pass': 'Likely pass', Borderline: 'Borderline, getting close', 'Not yet': 'Not ready yet' };
 const mockLabel = a => a.mock === 'Mixed' ? 'Mixed mock' : `Mock ${a.mock}`;
 const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-let NEXTM = 0;
+let NEXTM = 0, WORDS = [];
+
+/* ---------------- word practice ---------------- */
+/* Problem words come from every saved mock (newest first). A word leaves the list once she says it
+   with an accuracy of WORD_OK or more, and comes back if a later mock flags it again. Saved on this device. */
+const WORD_OK = 80;
+const wState = () => { try { return JSON.parse(localStorage.getItem('b1.words') || '{}'); } catch (e) { return {}; } };
+const wSave = st => { try { localStorage.setItem('b1.words', JSON.stringify(st)); } catch (e) {} };
+function wordList(L) {
+  const st = wState(), seen = new Set(), out = [];
+  L.forEach(a => (a.badWords || []).forEach(w => {
+    const k = String(w).toLowerCase().trim(); if (!k || seen.has(k)) return; seen.add(k); // first sighting = the latest mock that flagged it
+    if (st[k] && st[k].okAt > (a.at || 0)) return; // said well since then
+    out.push(k);
+  }));
+  return out;
+}
+function exampleFor(w) {
+  const re = new RegExp(`\\b${w.replace(/[^a-z']/gi, '')}\\b`, 'i');
+  for (const m of B) for (const x of m.rs) if (re.test(x)) return x;
+  return '';
+}
+async function wordPractice(words) {
+  const st = wState(), list = words.slice(0, 10); let good = 0;
+  if (!list.length) { card('<h2>No words to practise</h2><p>Take a mock, and any words that were hard to understand will appear here.</p>'); await waitNext('Close'); return; }
+  for (let i = 0; i < list.length && !RUN.quit; i++) {
+    const w = list[i], ex = exampleFor(w);
+    $('#dItem').textContent = `Word ${i + 1} of ${list.length}`;
+    resetBtns();
+    card(`<h2>Say this word</h2><p class="instr">Listen, then click <b>Say it</b> and say the word clearly. A score of ${WORD_OK} or more takes it off your list.</p>
+      <p class="bigword">${esc(w)}</p>${ex ? `<p class="small">Example: ${esc(ex)}</p>` : ''}
+      <div class="acts"><button class="btn sm" id="wHear">Listen again</button><button class="btn sm pri" id="wSay">Say it</button></div><div id="wOut" aria-live="polite"></div>`);
+    const out = $('#wOut'), hear = $('#wHear'), sayB = $('#wSay');
+    hear.onclick = () => sayFree(w, i);
+    sayB.onclick = async () => {
+      sayB.disabled = hear.disabled = true; NEXT.disabled = true; stopAudio(); out.innerHTML = '';
+      beep(); const r = await record(5, { check: true, host: out });
+      if (!r.blob) out.innerHTML = '<div class="fallback">We didn\'t hear anything. Click <b>Say it</b> and try again.</div>';
+      else {
+        out.innerHTML = '<div class="fallback">Checking…</div>';
+        const a = await assessBlob(r.blob, w);
+        const one = a.words && a.words.find(x => String(x.w).toLowerCase() === w);
+        const v = a.scores ? Math.round(one ? one.acc : a.scores.accuracy) : null;
+        const heard = a.transcript && !new RegExp(`\\b${w.replace(/[^a-z']/gi, '')}\\b`, 'i').test(a.transcript) ? ` We heard: “${esc(a.transcript)}”.` : '';
+        const s = st[w] = st[w] || { n: 0, best: 0 }; s.n++; if (v != null) s.best = Math.max(s.best, v);
+        let msg;
+        if (v == null) msg = `We recorded you, but scoring isn't working right now${a.error ? ` (${esc(a.error)})` : ''}.`;
+        else if (v >= WORD_OK) { if (!s.okAt) good++; s.okAt = Date.now(); msg = `<b>Well said: ${v}.</b> This word is off your list.`; }
+        else if (v >= 60) msg = `<b>Nearly: ${v}.</b> Listen again and try once more.${heard}`;
+        else msg = `<b>Keep practising: ${v}.</b> Listen again, say it slowly, then try again.${heard}`;
+        wSave(st);
+        out.innerHTML = `<div class="fallback ${v >= WORD_OK ? 'okmsg' : ''}">${msg}</div>`;
+      }
+      sayB.disabled = hear.disabled = false; armNext();
+    };
+    sayFree(w, i);
+    await waitNext(i < list.length - 1 ? 'Next word' : 'Finish'); stopAudio();
+  }
+  if (RUN.quit) return;
+  $('#dItem').textContent = 'Finished';
+  card(`<h2>Word practice finished</h2><p>You said <b>${good}</b> of ${list.length} words well.</p><p>${good < list.length ? 'The others stay on your list, so you can practise them again next time.' : 'Well done!'}</p>`);
+  await waitNext('Done');
+}
+
+/* ---------------- progress chart ---------------- */
+/* One small line chart per task (same 0-100 scale), oldest mock on the left, dashed pass line at 60. */
+function progressHtml(L) {
+  const A = L.filter(a => a && a.sc).slice(0, 12).reverse();
+  if (A.length < 2) return `<p class="small" style="margin:0">After two mocks, this shows how each task score changes over time.</p>`;
+  const W = 280, H = 140, pl = 30, pr = 12, pt = 12, pb = 24;
+  const x = i => pl + i * (W - pl - pr) / (A.length - 1), y = v => pt + (100 - v) * (H - pt - pb) / 100;
+  const fd = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return Object.keys(SEC).map(t => {
+    const pts = A.map((a, i) => ({ i, v: a.sc[t], a })).filter(p => p.v != null);
+    if (!pts.length) return '';
+    const first = pts[0].v, last = pts[pts.length - 1].v, d = last - first;
+    const line = pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
+    const grid = [0, 100].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 6}" y="${y(v) + 4}" class="ax" text-anchor="end">${v}</text>`).join('');
+    const pass = `<line x1="${pl}" x2="${W - pr}" y1="${y(60)}" y2="${y(60)}" class="pass"/><text x="${pl - 6}" y="${y(60) + 4}" class="ax" text-anchor="end">60</text>`;
+    const dots = pts.map(p => `<g class="pt" tabindex="0"><circle class="hit" cx="${x(p.i)}" cy="${y(p.v)}" r="11"/><circle cx="${x(p.i)}" cy="${y(p.v)}" r="4"/><title>${esc(fd(p.a.at))}, ${esc(mockLabel(p.a))}: ${p.v}</title></g>`).join('');
+    const xl = `<text x="${pl}" y="${H - 6}" class="ax">${esc(fd(A[0].at))}</text><text x="${W - pr}" y="${H - 6}" class="ax" text-anchor="end">${esc(fd(A[A.length - 1].at))}</text>`;
+    const lab = `${SEC[t]}: ${first} in your first mock shown, ${last} in your latest. Pass mark 60.`;
+    return `<figure class="pchart"><figcaption><b>${SEC[t]}</b><span><b class="pv">${last}</b> <span class="small">${d === 0 ? 'no change' : (d > 0 ? '+' : '') + d + ' since ' + esc(fd(pts[0].a.at))}</span></span></figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}">${grid}${pass}<path d="${line}" class="ln"/>${dots}${xl}</svg></figure>`;
+  }).join('');
+}
 /** Draws the home dashboard from past attempts (newest first). */
 function renderHist(L) {
   L = (L || []).filter(a => a && a.sc);
@@ -491,11 +577,15 @@ function renderHist(L) {
   }).join('');
   $('#tasks').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const v = $('#pMock').value; run(v === 'mix' ? 'mix' : +v, 'practice', b.dataset.t); });
 
-  // Work on next: tips and words from the latest mock
+  // Work on next: tips from the latest mock, and the words to practise from all of them
   const lp = L[0];
+  WORDS = wordList(L);
   $('#pri').innerHTML = !lp ? '<p class="small" style="margin:0">After a mock, the examiner\'s top tips and your words to practise show here.</p>'
     : (lp.pri && lp.pri.length ? `<ol>${lp.pri.map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : '<p class="small" style="margin:0">No tips from your last mock.</p>')
-    + (lp.badWords && lp.badWords.length ? `<p class="k" style="margin:16px 0 6px">Words to practise. Click a word to hear it in a British voice.</p><div>${lp.badWords.slice(0, 10).map(w => `<button class="wordbtn" data-act="word" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : '');
+    + (WORDS.length ? `<p class="k" style="margin:16px 0 6px">Words to practise (${WORDS.length}), from all your mocks. Click a word to hear it.</p><div>${WORDS.slice(0, 12).map(w => `<button class="wordbtn" data-act="word" data-w="${esc(w)}">${esc(w)}</button>`).join('')}${WORDS.length > 12 ? ` <span class="small">and ${WORDS.length - 12} more</span>` : ''}</div>
+       <button class="btn out" id="wordGo" style="margin-top:12px">Practise these words</button>` : '<p class="small" style="margin:16px 0 0">No words to practise right now.</p>');
+  if ($('#wordGo')) $('#wordGo').onclick = () => run(null, 'words');
+  $('#prog').innerHTML = progressHtml(L);
 
   // Recent results, and the full table on request
   const fd = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
