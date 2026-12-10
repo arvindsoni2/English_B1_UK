@@ -73,7 +73,7 @@ async def main():
         assert 'mixed questions' in await pg.inner_text('#dTitle')
         await pg.screenshot(path=f'{OUT}/4b-practice-di.png')
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
-        assert len(await pg.query_selector_all('.mock')) == 10, 'expected 10 mock squares'
+        assert len(await pg.query_selector_all('.mock')) == 20, 'expected 20 mock squares'
         assert 'Mock' in await pg.inner_text('#nextH')   # which one depends on past local attempts
         await pg.select_option('#pMock', '0')
 
