@@ -91,8 +91,12 @@ async function img(url, env, ctx) {
   const key = 'img:v1:' + id;
   const cached = env.AUDIO ? await env.AUDIO.get(key, 'arrayBuffer') : null;
   if (cached) return new Response(cached, { headers });
-  const r = await fetch(`https://images.unsplash.com/${id}?w=1280&q=80&fm=jpg&fit=max`, { headers: { 'User-Agent': 'english-b1-uk' } });
-  if (!r.ok) return json({ error: `Photo unavailable (${r.status})` }, 502);
+  let r = null; // one retry: a slow or failed first fetch from Unsplash shouldn't leave an empty box
+  for (let k = 0; k < 2 && !(r && r.ok); k++) {
+    try { r = await fetch(`https://images.unsplash.com/${id}?w=1280&q=80&fm=jpg&fit=max`, { headers: { 'User-Agent': 'english-b1-uk' }, signal: AbortSignal.timeout(10000) }); }
+    catch (e) { r = null; console.error('img fetch', id, k, String(e)); }
+  }
+  if (!r || !r.ok) { console.error('img unavailable', id, r && r.status); return json({ error: `Photo unavailable (${r ? r.status : 'timeout'})` }, 502); }
   const buf = await r.arrayBuffer();
   if (env.AUDIO && buf.byteLength < 5 * 1024 * 1024) ctx.waitUntil(env.AUDIO.put(key, buf));
   return new Response(buf, { headers });

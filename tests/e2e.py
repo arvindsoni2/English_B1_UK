@@ -21,8 +21,9 @@ async def main():
         ctx = await b.new_context(viewport={'width': 1100, 'height': 900}, permissions=['microphone'])
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
-        # Expected noise: Google Fonts unreachable offline, and the deliberate wrong-passcode 401.
-        pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401')) and errs.append(m.text))
+        # Expected noise: Google Fonts unreachable offline, the deliberate wrong-passcode 401,
+        # and the deliberately broken photo (400) in the photo-retry check.
+        pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401', '400 (Bad Request)')) and errs.append(m.text))
         async def nxt():
             # Next is greyed out while prompts play and ignores clicks for a moment after it turns on
             await pg.wait_for_function("!document.querySelector('#bNext').disabled", timeout=60000)
@@ -71,8 +72,14 @@ async def main():
         await pg.wait_for_selector('#dCard .pic img', timeout=15000)
         await pg.wait_for_function("document.querySelector('#dCard .pic img').naturalWidth > 0", timeout=15000)
         assert 'mixed questions' in await pg.inner_text('#dTitle')
+        assert 'Recording begins in' in await pg.inner_text('#dCard'), 'countdown starts once the photo shows'
         await pg.screenshot(path=f'{OUT}/4b-practice-di.png')
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+        # a photo that can't load: retried, then a clear message with Try again (never an empty box)
+        await pg.evaluate("(() => { window.PHOTOS.__bad = { id: 'not-a-photo' }; const h = document.createElement('div'); h.id = 'picTest'; document.body.append(h); window.__b1.showPhoto(h, '__bad'); })()")
+        await pg.wait_for_selector('#picTest .pic.failed', timeout=30000)
+        assert "didn't load" in await pg.inner_text('#picTest')
+        await pg.evaluate("document.querySelector('#picTest').remove()")
         assert len(await pg.query_selector_all('.mock')) == 20, 'expected 20 mock squares'
         assert 'Mock' in await pg.inner_text('#nextH')   # which one depends on past local attempts
         await pg.select_option('#pMock', '0')

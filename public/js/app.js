@@ -13,6 +13,34 @@ const INSTR = {
 const P = window.PHOTOS;
 const imgSrc = name => '/api/img?id=' + encodeURIComponent(P[name].id);
 const photoHtml = (name, cls = 'pic') => `<div class="${cls}"><img src="${imgSrc(name)}" alt="Photo to describe" decoding="async"></div>`;
+/* Describe Image: show the photo in a fixed frame with "Loading photo…", retry a failed load, and
+   resolve only once it is on screen, so the preparation time never starts on an empty box. */
+const PIC_CACHE = {};
+function warmPhoto(name) { if (!PIC_CACHE[name]) { const im = new Image(); im.src = imgSrc(name); PIC_CACHE[name] = im; } }
+function showPhoto(host, name) {
+  host.innerHTML = `<div class="pic frame loading"><img alt="Photo to describe" decoding="async"><p class="picmsg" role="status">Loading photo…</p></div>`;
+  const box = host.firstElementChild, im = box.querySelector('img'), msg = box.querySelector('.picmsg');
+  return new Promise(resolve => {
+    let tries = 0, timer;
+    const load = () => {
+      clearTimeout(timer); tries++;
+      box.className = 'pic frame loading'; msg.textContent = tries > 1 ? 'Loading photo… (trying again)' : 'Loading photo…';
+      im.src = imgSrc(name) + (tries > 1 ? '&r=' + tries + '-' + Date.now() : '');
+      timer = setTimeout(fail, 15000); // a stuck request counts as a failure
+    };
+    const fail = () => {
+      clearTimeout(timer); im.removeAttribute('src');
+      if (tries < 3) { setTimeout(load, tries * 1500); return; }
+      box.className = 'pic frame failed';
+      msg.innerHTML = `The photo didn't load. Check your internet connection, then <button class="btn sm" type="button">Try again</button>`;
+      msg.querySelector('button').onclick = () => { tries = 0; load(); };
+      console.warn('photo failed to load', name);
+    };
+    im.onload = () => { clearTimeout(timer); box.className = 'pic frame'; msg.textContent = ''; resolve(); };
+    im.onerror = fail;
+    load();
+  });
+}
 const credit = name => `<p class="small" style="margin:4px 0 0">Photo: <a href="https://unsplash.com/photos/${esc(P[name].page)}" target="_blank" rel="noopener">Unsplash</a></p>`;
 const MIC_SENTENCE = 'I am taking this test to show my English speaking and listening skills.';
 let ST = { azure: false, marker: 'none', mock: false };
@@ -57,7 +85,7 @@ function audioUrl(text, vi = 0) {
   return audioCache.get(k);
 }
 const promptsOf = it => !it ? [] : it.t === 'rs' ? [[it.text, it.n]] : it.t === 'rt' ? [[it.text, it.n + 1]] : it.t === 'la' ? (it.q === 0 ? [[it.story, it.set], [it.qText, it.set + 2]] : [[it.qText, it.set + 2]]) : [];
-const preload = it => { promptsOf(it).forEach(([t, v]) => audioUrl(t, v).catch(() => {})); if (it && it.t === 'di') { const im = new Image(); im.src = imgSrc(it.photo); } };
+const preload = it => { promptsOf(it).forEach(([t, v]) => audioUrl(t, v).catch(() => {})); if (it && it.t === 'di') warmPhoto(it.photo); };
 let gbVoice = null;
 const pickV = () => { try { const v = speechSynthesis.getVoices(); gbVoice = v.find(x => x.lang === 'en-GB') || v.find(x => /^en/.test(x.lang)) || null; } catch (e) {} };
 if ('speechSynthesis' in window) { pickV(); speechSynthesis.onvoiceschanged = pickV; }
@@ -157,7 +185,7 @@ async function runItem(it, next) {
   lockNext(); // no skipping while the prompt plays or counts down
   const answer = sec => { armNext(); beep(); return record(sec); };
   if (it.t === 'rs') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n); return answer(15); }
-  if (it.t === 'di') { card(H + photoHtml(it.photo)); await countdown(25, 'Recording begins in'); return answer(40); }
+  if (it.t === 'di') { card(H + '<div id="picHost"></div>'); await Promise.race([showPhoto($('#picHost'), it.photo), new Promise(r => { const iv = setInterval(() => { if (!RUN || RUN.quit) { clearInterval(iv); r(); } }, 200); })]); if (!RUN || RUN.quit) throw SKIP; await countdown(25, 'Recording begins in'); return answer(40); }
   if (it.t === 'rt') { card(H); await countdown(3, 'Beginning in'); await playing(it.text, it.n + 1); await countdown(10, 'Recording begins in'); return answer(30); }
   if (it.t === 'la') {
     card(H + `<div class="qnum">${[0, 1, 2].map(i => `<i class="${i <= it.q ? 'on' : ''}"></i>`).join('')}</div><p style="margin:0"><b>Question ${it.q + 1} of 3</b></p>`);
@@ -350,6 +378,7 @@ async function run(m, mode, only) {
   try {
     if (mode === 'check') { await equipmentCheck('Done'); }
     if (mode === 'words') await wordPractice(WORDS);
+    RUN.items.filter(x => x.t === 'di').forEach(x => warmPhoto(x.photo)); // fetch this run's photos early
     if (mode === 'mock') await preTest();
     let lastT = null;
     for (let k = 0; k < RUN.items.length; k++) {
@@ -639,5 +668,5 @@ async function boot() {
   chips(); loadHist();
 }
 renderHist([]); labelTables(); boot();
-window.__b1 = { buildItems, combine, scoreRS }; // for tests
+window.__b1 = { buildItems, combine, scoreRS, showPhoto }; // for tests
 })();
