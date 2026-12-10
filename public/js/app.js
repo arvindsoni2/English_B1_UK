@@ -451,7 +451,7 @@ function renderHist(L) {
   if (allDone) nx = B.reduce((m, _, i) => (last[i + 1].overall ?? 0) < (last[m + 1].overall ?? 0) ? i : m, 0);
   NEXTM = nx;
   $('#nextH').textContent = allDone ? `Retake Mock ${nx + 1}` : `Mock ${nx + 1} is next`;
-  $('#nextP').textContent = allDone ? `You have taken all 10 mocks. Mock ${nx + 1} has your lowest score. It takes about 25 minutes.`
+  $('#nextP').textContent = allDone ? `You have taken all ${B.length} mocks. Mock ${nx + 1} has your lowest score. It takes about 25 minutes.`
     : `${L.length ? 'A' : 'Start with a'} full timed test, like the real one. It takes about 25 minutes. Wear headphones and sit somewhere quiet.`;
   $('#startNext').textContent = `${allDone ? 'Retake' : 'Start'} Mock ${nx + 1}`;
   $('#mocks').innerHTML = B.map((_, i) => {
@@ -524,7 +524,9 @@ function chips() {
   const w = $('#warn'); w.hidden = !!ST.azure;
   w.textContent = ST.mock ? 'Test mode: scores are made up.' : "Speech scoring isn't set up yet, so your answers can't be scored.";
 }
-$('#pMock').innerHTML = '<option value="mix">Mixed (all 10 mocks)</option>' + B.map((_, i) => `<option value="${i}">Mock ${i + 1}</option>`).join('');
+$('#trackH').textContent = `Your ${B.length} mocks`;
+$('#startMix').textContent = `Mixed mock from all ${B.length}`;
+$('#pMock').innerHTML = `<option value="mix">Mixed (all ${B.length} mocks)</option>` + B.map((_, i) => `<option value="${i}">Mock ${i + 1}</option>`).join('');
 $('#micCheck').onclick = () => run(0, 'check');
 /* Light or dark: light unless the person picks dark. Saved on this device. */
 function setTheme(t, save) {

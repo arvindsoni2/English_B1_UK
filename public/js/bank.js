@@ -1,5 +1,5 @@
 /* Original practice content written for this simulator (not Pearson test items).
-   10 full mocks. Describe Image items point to photos in photos.js. */
+   20 full mocks. Describe Image items point to photos in photos.js. */
 window.BANK = {
  "mocks": [
   {
@@ -1227,6 +1227,1236 @@ window.BANK = {
       {
        "q": "What do customers often bring her?",
        "a": "Recipes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "rs": [
+    "The launderette on the corner is open twenty-four hours.",
+    "Could you remind me to call the plumber tomorrow?",
+    "Our flight was cancelled because of the strong wind.",
+    "I'm going to paint the spare bedroom this weekend.",
+    "The tickets for the concert sold out in an hour.",
+    "Please wait behind the yellow line until the train stops.",
+    "She has lived in this town since she was a child.",
+    "We could take a taxi if the buses aren't running.",
+    "The receptionist asked me to spell my surname.",
+    "My son has a football match on Sunday morning.",
+    "There's a cash machine inside the supermarket.",
+    "The roadworks will last for another three weeks.",
+    "I always forget where I've put my keys.",
+    "Is there a discount for students or pensioners?",
+    "The kitchen tap has been dripping all night.",
+    "We're meeting outside the cinema at half past seven.",
+    "He sent me a text to say he'd be late."
+   ],
+   "di": [
+    {
+     "photo": "laundrette"
+    },
+    {
+     "photo": "ducks"
+    },
+    {
+     "photo": "cinema"
+    },
+    {
+     "photo": "builders"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Olivia's washing machine broke the week before her daughter's school trip. All the school uniforms were dirty, so she took them to the launderette on the high street. While the clothes were washing, she started chatting to an older man called Frank. He told her he had used the launderette every week for forty years. Now they meet there every Monday morning for a cup of tea.",
+     "keys": "Olivia's washing machine broke the week before her daughter's school trip; the uniforms were dirty, so she went to the launderette on the high street; while waiting she chatted to an older man called Frank; he had used it every week for forty years; now they meet there every Monday morning for tea.",
+     "model": "Olivia's washing machine broke just before her daughter's school trip, and all the school uniforms were dirty. So she took them to the launderette on the high street. While she was waiting, she started talking to an older man called Frank. He said he had used that launderette every week for forty years. Now they meet there every Monday morning for a cup of tea."
+    },
+    {
+     "text": "A cinema in a small town in Kent was losing money because fewer people were going to see films. The new manager decided to show old films on Sunday afternoons and sell tickets for only three pounds. She also invited a local café to sell homemade cakes. Soon the Sunday shows were full every week, and the cinema started making money again.",
+     "keys": "A small-town cinema in Kent was losing money because fewer people came; the new manager showed old films on Sunday afternoons with three-pound tickets; she invited a local café to sell homemade cakes; the Sunday shows became full every week; the cinema made money again.",
+     "model": "A cinema in a small town in Kent was losing money, because not many people were going to see films. The new manager started showing old films on Sunday afternoons, and the tickets cost only three pounds. She also asked a local café to sell homemade cakes there. Soon the Sunday shows were full every week, and the cinema began to make money again."
+    },
+    {
+     "text": "Karim works as a builder. Last spring he was helping to build a new primary school near his home. One morning, a group of children from the old school came to watch through the fence. Karim showed them his plans on a tablet and explained what each room would be. In September, he was invited to the opening day, and the children gave him a thank-you card.",
+     "keys": "Karim is a builder; last spring he helped build a new primary school near his home; children from the old school watched through the fence; he showed them the plans on a tablet and explained each room; in September he was invited to the opening and the children gave him a thank-you card.",
+     "model": "Karim is a builder, and last spring he was building a new primary school near his home. One morning, some children from the old school came to watch through the fence. Karim showed them the plans on his tablet and explained what each room was for. In September, he was invited to the opening day, and the children gave him a thank-you card."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hello, this is Barton's Garage calling for Mrs Evans. Your car is ready to collect. We changed the front tyres and the oil, and the total cost is one hundred and sixty pounds. We close at half past five today, but you can also collect it tomorrow morning from eight.",
+     "qs": [
+      {
+       "q": "What is ready to collect?",
+       "a": "Mrs Evans's car"
+      },
+      {
+       "q": "How much is the total cost?",
+       "a": "One hundred and sixty pounds (£160)"
+      },
+      {
+       "q": "When does the garage close today?",
+       "a": "At half past five"
+      }
+     ]
+    },
+    {
+     "text": "Nadia is learning to drive. She has a lesson every Wednesday evening with an instructor called Paul. She was very nervous at first, especially on roundabouts, but now she feels much more confident. Her driving test is in March, and she practises with her father at the weekend.",
+     "qs": [
+      {
+       "q": "When does Nadia have her driving lesson?",
+       "a": "Every Wednesday evening"
+      },
+      {
+       "q": "What made her nervous at first?",
+       "a": "Roundabouts"
+      },
+      {
+       "q": "Who does she practise with at the weekend?",
+       "a": "Her father"
+      }
+     ]
+    },
+    {
+     "text": "Good afternoon, customers. Our café on the first floor is now serving hot lunches. Today's special is chicken soup with fresh bread for four pounds fifty. The café is next to the children's clothes department, and it closes at four o'clock.",
+     "qs": [
+      {
+       "q": "Which floor is the café on?",
+       "a": "The first floor"
+      },
+      {
+       "q": "What is today's special?",
+       "a": "Chicken soup with fresh bread"
+      },
+      {
+       "q": "What time does the café close?",
+       "a": "Four o'clock"
+      }
+     ]
+    },
+    {
+     "text": "Every Saturday morning, Tom volunteers at a community garden behind the library. He waters the plants and helps older people to grow their own vegetables. Last summer, the garden won a prize from the town council, and Tom used the money to buy new tools.",
+     "qs": [
+      {
+       "q": "Where is the community garden?",
+       "a": "Behind the library"
+      },
+      {
+       "q": "Who does Tom help?",
+       "a": "Older people (to grow their own vegetables)"
+      },
+      {
+       "q": "What did he buy with the prize money?",
+       "a": "New tools"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "rs": [
+    "The post office closes at one on Saturdays.",
+    "I'm afraid the manager is in a meeting right now.",
+    "We'll need to leave early to avoid the traffic.",
+    "Could I have a receipt for this, please?",
+    "My grandparents live in a small village near York.",
+    "The swimming lessons start again after half-term.",
+    "Please don't park in front of the garage door.",
+    "It's much colder today than it was yesterday.",
+    "The pharmacist can give you advice about your cough.",
+    "I've left my umbrella on the train again.",
+    "Our teacher gave us extra homework for the holidays.",
+    "The corner shop sells fresh bread every morning.",
+    "He fixed the broken window before it got dark.",
+    "You need to show your ticket when you get off.",
+    "We're thinking about getting a cat for the children.",
+    "There was a long queue at the checkout this afternoon.",
+    "The bank will send you a new card in the post."
+   ],
+   "di": [
+    {
+     "photo": "carwash"
+    },
+    {
+     "photo": "fishing"
+    },
+    {
+     "photo": "dentist"
+    },
+    {
+     "photo": "pub"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Sunil and his grandfather went fishing at a lake every Sunday in the summer. For weeks they caught nothing, and Sunil wanted to give up. His grandfather told him that fishing was about patience, not fish. On the last Sunday of August, Sunil caught a big fish. They took a photo of it and then put it back in the water.",
+     "keys": "Sunil and his grandfather fished at a lake every Sunday in summer; for weeks they caught nothing and Sunil wanted to give up; grandfather said fishing is about patience, not fish; on the last Sunday of August Sunil caught a big fish; they took a photo and put it back in the water.",
+     "model": "Sunil and his grandfather went fishing at a lake every Sunday during the summer. For weeks they didn't catch anything, and Sunil wanted to stop. His grandfather said that fishing is about patience, not about fish. Then, on the last Sunday in August, Sunil caught a big fish. They took a photo of it and put it back in the water."
+    },
+    {
+     "text": "Jess had a terrible toothache on a Friday night, but her dentist was closed for the weekend. She called the NHS helpline, and they found her an emergency appointment at a dental surgery in the next town. The dentist found a small hole in her tooth and filled it. Jess now has check-ups every six months, so it won't happen again.",
+     "keys": "Jess had a terrible toothache on Friday night; her dentist was closed for the weekend; she called the NHS helpline, who found an emergency appointment in the next town; the dentist found a small hole and filled it; now she has check-ups every six months.",
+     "model": "On a Friday night, Jess had a very bad toothache, but her dentist was closed for the weekend. She phoned the NHS helpline, and they found her an emergency appointment in the next town. The dentist found a small hole in her tooth and filled it. Now Jess has a check-up every six months, so it doesn't happen again."
+    },
+    {
+     "text": "The Red Lion pub in a village in Devon was going to close. The villagers didn't want to lose it, because it was the only place where they could meet. Two hundred people each gave some money, and together they bought the pub. Now volunteers help to run it, and it also has a small shop that sells bread and milk.",
+     "keys": "The Red Lion pub in a Devon village was going to close; villagers didn't want to lose their only meeting place; two hundred people each gave money and bought it together; volunteers now help to run it; it also has a small shop selling bread and milk.",
+     "model": "The Red Lion, a pub in a village in Devon, was going to close. The people in the village didn't want to lose it, because it was the only place where they could meet. Two hundred people each gave some money, and they bought the pub together. Now volunteers help to run it, and there is also a small shop that sells bread and milk."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hi Marcus, it's Joe. I'm washing the car this afternoon, so I can't come to football practice. Could you tell the coach for me? Also, I still have your tennis racket. I'll bring it to your house on Thursday after work.",
+     "qs": [
+      {
+       "q": "What is Joe doing this afternoon?",
+       "a": "Washing the car"
+      },
+      {
+       "q": "What does Joe ask Marcus to do?",
+       "a": "Tell the coach (that he can't come to football practice)"
+      },
+      {
+       "q": "When will Joe bring the racket?",
+       "a": "On Thursday after work"
+      }
+     ]
+    },
+    {
+     "text": "The Riverside Fishing Club is looking for new members. You don't need any experience, because we offer free lessons for beginners on the first Sunday of every month. Membership costs twenty pounds a year, and children under twelve join for free.",
+     "qs": [
+      {
+       "q": "When are the free lessons?",
+       "a": "On the first Sunday of every month"
+      },
+      {
+       "q": "How much does membership cost?",
+       "a": "Twenty pounds a year"
+      },
+      {
+       "q": "Who can join for free?",
+       "a": "Children under twelve"
+      }
+     ]
+    },
+    {
+     "text": "Mrs Ahmed has worked as a dental nurse for fifteen years. She enjoys her job because she likes helping nervous patients feel calm. On Saturdays, she visits local schools to teach children how to look after their teeth.",
+     "qs": [
+      {
+       "q": "How long has Mrs Ahmed been a dental nurse?",
+       "a": "Fifteen years"
+      },
+      {
+       "q": "Why does she enjoy her job?",
+       "a": "She likes helping nervous patients feel calm"
+      },
+      {
+       "q": "What does she teach children?",
+       "a": "How to look after their teeth"
+      }
+     ]
+    },
+    {
+     "text": "Welcome to quiz night at the King's Head. There are six rounds tonight, including music and sport. Teams can have up to five people. The winning team will get a free meal, and all the money from tickets will go to the local children's hospital.",
+     "qs": [
+      {
+       "q": "How many rounds are there tonight?",
+       "a": "Six"
+      },
+      {
+       "q": "How many people can be in a team?",
+       "a": "Up to five"
+      },
+      {
+       "q": "Where will the ticket money go?",
+       "a": "To the local children's hospital"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "rs": [
+    "I've just finished painting the kitchen walls.",
+    "The apples in our garden are ready to pick.",
+    "Visiting hours at the hospital end at eight.",
+    "We booked a bowling lane for Friday evening.",
+    "Could you turn the music down a little, please?",
+    "The council collects the recycling every other week.",
+    "My daughter wants to be a vet when she grows up.",
+    "You can borrow up to ten books at a time.",
+    "The coffee machine on the second floor is broken.",
+    "I'll pick you up from the station at six.",
+    "They've opened a new Indian restaurant on our street.",
+    "Please switch off your engine while you wait.",
+    "She takes her dog to the beach every morning.",
+    "The flat has two bedrooms and a small garden.",
+    "I need to buy a birthday present for my nephew.",
+    "The train was so busy that I couldn't find a seat.",
+    "We should check the weather before we go walking."
+   ],
+   "di": [
+    {
+     "photo": "painting"
+    },
+    {
+     "photo": "orchard"
+    },
+    {
+     "photo": "nurse"
+    },
+    {
+     "photo": "bowling"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Mr and Mrs Lewis decided to decorate their living room themselves to save money. They chose a light green paint and started on Saturday morning. By lunchtime, they realised they had bought the wrong colour, because it looked much brighter on the wall. In the end, their neighbour lent them some white paint, and they painted the room again on Sunday.",
+     "keys": "Mr and Mrs Lewis decorated their living room themselves to save money; they chose light green paint and started on Saturday morning; by lunchtime they realised it was the wrong colour, much brighter on the wall; their neighbour lent them white paint; they painted the room again on Sunday.",
+     "model": "Mr and Mrs Lewis wanted to save money, so they decided to decorate their living room themselves. They chose a light green paint and started on Saturday morning. But by lunchtime they realised it was the wrong colour, because it looked much brighter on the wall. In the end, their neighbour lent them some white paint, and they painted the room again on Sunday."
+    },
+    {
+     "text": "Amira is a nurse on a children's ward. Last winter, the hospital was very busy, and she often worked twelve-hour shifts. One evening, a little boy was frightened because his parents had gone home. Amira read him his favourite story until he fell asleep. A month later, the boy's family sent her flowers and a drawing he had made.",
+     "keys": "Amira is a nurse on a children's ward; last winter was very busy, often twelve-hour shifts; one evening a little boy was frightened because his parents had gone home; she read him his favourite story until he fell asleep; a month later his family sent her flowers and his drawing.",
+     "model": "Amira works as a nurse on a children's ward. Last winter the hospital was very busy, and she often worked twelve-hour shifts. One evening, a little boy was scared because his parents had gone home. Amira read him his favourite story until he fell asleep. A month later, his family sent her some flowers and a drawing that he had made."
+    },
+    {
+     "text": "For his fortieth birthday, Leo invited his friends to a bowling alley. He had never been bowling before, and his first ball went straight into the gutter. Everyone laughed, but his friends gave him some tips. By the end of the evening, Leo had won the game, and he has been bowling with them every month since then.",
+     "keys": "Leo invited friends to a bowling alley for his fortieth birthday; he had never bowled before and his first ball went into the gutter; everyone laughed but friends gave him tips; by the end of the evening he won the game; he has bowled with them every month since.",
+     "model": "For his fortieth birthday, Leo took his friends to a bowling alley. He had never been bowling before, and his first ball went straight into the gutter. Everyone laughed, but his friends gave him some advice. By the end of the evening, Leo had won the game, and now he goes bowling with them every month."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hello, this is Westfield Hospital. We're calling to remind you about your appointment at the eye clinic on Monday the third of June at two thirty. Please bring your glasses and a list of any medicines you take. The clinic is on the ground floor, next to the main entrance.",
+     "qs": [
+      {
+       "q": "When is the appointment?",
+       "a": "Monday the third of June at two thirty"
+      },
+      {
+       "q": "What should you bring?",
+       "a": "Your glasses and a list of your medicines"
+      },
+      {
+       "q": "Where is the eye clinic?",
+       "a": "On the ground floor, next to the main entrance"
+      }
+     ]
+    },
+    {
+     "text": "Green Acres Farm is open for apple picking every weekend in September. You can pick as many apples as you like and pay for them by weight. There's also a café that sells apple pie, and children can visit the goats and chickens.",
+     "qs": [
+      {
+       "q": "When is the farm open for apple picking?",
+       "a": "Every weekend in September"
+      },
+      {
+       "q": "How do you pay for the apples?",
+       "a": "By weight"
+      },
+      {
+       "q": "Which animals can children visit?",
+       "a": "The goats and chickens"
+      }
+     ]
+    },
+    {
+     "text": "Kate works for a company that paints houses. She usually works outside in the summer and inside in the winter. Her favourite job last year was painting a school hall, with the children's handprints on one wall.",
+     "qs": [
+      {
+       "q": "What does Kate's company do?",
+       "a": "Paints houses"
+      },
+      {
+       "q": "Where does she usually work in the winter?",
+       "a": "Inside"
+      },
+      {
+       "q": "What was on one wall of the school hall?",
+       "a": "The children's handprints"
+      }
+     ]
+    },
+    {
+     "text": "Good evening, bowlers. Lane six is now closed because there's a problem with the machine. If you've booked lane six, please go to the desk, and we'll move you to lane ten. We're sorry for any trouble, and we'll give everyone a free drink.",
+     "qs": [
+      {
+       "q": "Which lane is closed?",
+       "a": "Lane six"
+      },
+      {
+       "q": "Which lane will those players move to?",
+       "a": "Lane ten"
+      },
+      {
+       "q": "What will everyone get?",
+       "a": "A free drink"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "rs": [
+    "The ice rink is only open during the winter months.",
+    "My yoga class has moved to Tuesday evenings.",
+    "I'd like to order some flowers for my mother.",
+    "The ferry leaves the harbour every two hours.",
+    "Can you tell me how much this jacket costs?",
+    "We stayed in a lovely cottage by the sea.",
+    "He's been waiting for the plumber all morning.",
+    "Remember to bring a packed lunch on Friday.",
+    "The library has a free computer class for beginners.",
+    "I usually take the lift, but today I used the stairs.",
+    "The weather has been very wet this month.",
+    "Our neighbour helped us to move the sofa.",
+    "There's a problem with my internet connection.",
+    "The children love feeding the ducks in the park.",
+    "Please put your coat in the cupboard by the door.",
+    "I didn't hear my alarm this morning.",
+    "The town hall is next to the war memorial."
+   ],
+   "di": [
+    {
+     "photo": "iceskating"
+    },
+    {
+     "photo": "yoga"
+    },
+    {
+     "photo": "florist"
+    },
+    {
+     "photo": "ferry"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Every December, an ice rink opens in the square outside the town hall in Nottingham. Last year, Rosa took her two children there for the first time. Her younger son kept falling over, so a member of staff gave him a plastic penguin to hold for balance. By the end of the hour, he was skating on his own and didn't want to go home.",
+     "keys": "Every December an ice rink opens in the square outside Nottingham town hall; last year Rosa took her two children for the first time; her younger son kept falling over; a member of staff gave him a plastic penguin to hold for balance; by the end of the hour he skated on his own and didn't want to go home.",
+     "model": "Every December there is an ice rink in the square outside Nottingham town hall. Last year, Rosa took her two children there for the first time. Her younger son kept falling over, so someone who worked there gave him a plastic penguin to hold. By the end of the hour, he was skating on his own, and he didn't want to go home."
+    },
+    {
+     "text": "Ella wanted to open a flower shop, but she didn't have enough money to rent a shop. So she started selling flowers from an old bicycle with a basket at the train station every morning. Commuters loved buying flowers on their way to work. After two years, she had saved enough money, and she opened her own shop on the high street.",
+     "keys": "Ella wanted a flower shop but couldn't afford to rent one; she sold flowers from an old bicycle with a basket at the train station every morning; commuters bought flowers on their way to work; after two years she had saved enough; she opened her own shop on the high street.",
+     "model": "Ella wanted to open a flower shop, but she didn't have enough money for the rent. So every morning she sold flowers from an old bicycle with a basket at the train station. People loved buying flowers on their way to work. After two years she had saved enough money, and she opened her own shop on the high street."
+    },
+    {
+     "text": "Owen and his wife were travelling by ferry to Ireland for a holiday. Halfway across the sea, the weather became very stormy, and many passengers felt sick. The crew handed out blankets and hot drinks and told everyone to stay inside. The ferry arrived an hour late, but the next day the sun was shining, and they had a wonderful week.",
+     "keys": "Owen and his wife took a ferry to Ireland for a holiday; halfway the weather became stormy and many passengers felt sick; the crew gave out blankets and hot drinks and told everyone to stay inside; the ferry arrived an hour late; the next day was sunny and they had a wonderful week.",
+     "model": "Owen and his wife were going to Ireland on holiday by ferry. Halfway across, the weather became very stormy, and a lot of passengers felt sick. The crew gave everyone blankets and hot drinks and told them to stay inside. The ferry arrived an hour late, but the next day it was sunny, and they had a wonderful week."
+    }
+   ],
+   "la": [
+    {
+     "text": "Welcome aboard the Bay Ferry. We will arrive in Portsmouth in about forty-five minutes. Hot food is served in the restaurant on deck five. Please remember that passengers are not allowed to stay in their cars during the crossing.",
+     "qs": [
+      {
+       "q": "Where will the ferry arrive?",
+       "a": "In Portsmouth"
+      },
+      {
+       "q": "Where is hot food served?",
+       "a": "In the restaurant on deck five"
+      },
+      {
+       "q": "Where are passengers not allowed to stay?",
+       "a": "In their cars"
+      }
+     ]
+    },
+    {
+     "text": "Hi Laura, it's Bea from the yoga class. Our teacher is ill, so there's no class this Thursday. Instead, she's going to put a video online that we can follow at home. The class will start again next week at the same time.",
+     "qs": [
+      {
+       "q": "Why is there no class this Thursday?",
+       "a": "The teacher is ill"
+      },
+      {
+       "q": "What will the teacher put online?",
+       "a": "A video (to follow at home)"
+      },
+      {
+       "q": "When will the class start again?",
+       "a": "Next week at the same time"
+      }
+     ]
+    },
+    {
+     "text": "Mohammed opened a flower shop with his sister ten years ago. Their busiest day of the year is Mother's Day. They also make flowers for weddings, and last summer they decorated a wedding in a castle.",
+     "qs": [
+      {
+       "q": "Who opened the shop with Mohammed?",
+       "a": "His sister"
+      },
+      {
+       "q": "What is their busiest day of the year?",
+       "a": "Mother's Day"
+      },
+      {
+       "q": "Where was the wedding last summer?",
+       "a": "In a castle"
+      }
+     ]
+    },
+    {
+     "text": "The outdoor ice rink in the park will open on the first of December. Tickets cost eight pounds for adults and five pounds for children, and you can hire skates at the entrance. Please book online, especially at weekends.",
+     "qs": [
+      {
+       "q": "When will the ice rink open?",
+       "a": "On the first of December"
+      },
+      {
+       "q": "How much is a child's ticket?",
+       "a": "Five pounds"
+      },
+      {
+       "q": "Where can you hire skates?",
+       "a": "At the entrance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "rs": [
+    "The wedding party will be held in a hotel garden.",
+    "Are you free to play tennis on Saturday morning?",
+    "We're moving to a bigger house in the spring.",
+    "The delivery driver left a note through the door.",
+    "I'm sorry, I didn't catch your name.",
+    "The bus station is being rebuilt this year.",
+    "She's allergic to nuts, so please check the ingredients.",
+    "My phone battery always runs out by the afternoon.",
+    "The school gates open at a quarter to nine.",
+    "Could you help me fill in this application form?",
+    "They spent the whole weekend cleaning the garage.",
+    "There are some lovely walks along the river.",
+    "The price includes breakfast and free parking.",
+    "I've been feeling much better since I started running.",
+    "Please hand in your keys when you leave the hotel.",
+    "Our local market sells cheap fruit and vegetables.",
+    "We watched the fireworks from our bedroom window."
+   ],
+   "di": [
+    {
+     "photo": "gardenparty"
+    },
+    {
+     "photo": "tennis"
+    },
+    {
+     "photo": "moving"
+    },
+    {
+     "photo": "delivery"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Ruth's cousin got married in a beautiful garden in Sussex last June. The ceremony was outside, and everyone sat on white chairs under the trees. Just as the couple were saying their promises, it started to rain. The guests quickly moved the chairs into a big tent, and the party carried on there. Everyone agreed it was the happiest wedding they had been to.",
+     "keys": "Ruth's cousin got married in a garden in Sussex last June; the ceremony was outside on white chairs under the trees; it started to rain as the couple said their promises; the guests moved the chairs into a big tent and the party carried on; everyone said it was the happiest wedding.",
+     "model": "Last June, Ruth's cousin got married in a beautiful garden in Sussex. The ceremony was outside, and the guests sat on white chairs under the trees. Just when the couple were saying their promises, it started to rain. Everyone quickly carried the chairs into a big tent, and the party continued there. They all said it was the happiest wedding they had ever been to."
+    },
+    {
+     "text": "When Noah was eleven, he joined a free tennis club at his local park. He didn't have a racket, so the coach lent him one. Noah practised every day after school and soon started winning competitions. Now he is nineteen and works as a coach at the same club, teaching children who can't afford lessons.",
+     "keys": "Noah joined a free tennis club in his local park at eleven; he had no racket so the coach lent him one; he practised every day after school and started winning competitions; now he is nineteen and a coach at the same club; he teaches children who can't afford lessons.",
+     "model": "When Noah was eleven, he joined a free tennis club in his local park. He didn't have a racket, so the coach lent him one. He practised every day after school, and soon he started winning competitions. Now Noah is nineteen, and he works as a coach at the same club. He teaches children who can't pay for lessons."
+    },
+    {
+     "text": "Megan moved to a new flat in Bristol last month. She packed all her things into boxes and wrote a label on each one. However, when the van arrived at the new flat, she couldn't find the box with her kettle and mugs. She knocked on her neighbour's door to ask for a cup of tea, and now they are good friends.",
+     "keys": "Megan moved to a new flat in Bristol last month; she packed everything into boxes with labels; at the new flat she couldn't find the box with her kettle and mugs; she knocked on her neighbour's door to ask for a cup of tea; now they are good friends.",
+     "model": "Last month, Megan moved to a new flat in Bristol. She put all her things in boxes and wrote a label on every box. But when the van arrived, she couldn't find the box with her kettle and mugs. So she knocked on her neighbour's door and asked for a cup of tea. Now the two of them are good friends."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hello, this is Speedy Parcels. We tried to deliver a parcel to your house today at eleven o'clock, but nobody was in. We've left it with your neighbour at number twelve. If you'd like us to deliver it again, please visit our website.",
+     "qs": [
+      {
+       "q": "What time did they try to deliver the parcel?",
+       "a": "At eleven o'clock"
+      },
+      {
+       "q": "Where is the parcel now?",
+       "a": "With the neighbour at number twelve"
+      },
+      {
+       "q": "How can you ask them to deliver it again?",
+       "a": "Visit their website"
+      }
+     ]
+    },
+    {
+     "text": "The Park Tennis Club is holding a free open day on Saturday the tenth of May. Coaches will be there from ten until four to give short lessons to people of all ages. Rackets and balls are provided, but please wear trainers.",
+     "qs": [
+      {
+       "q": "When is the open day?",
+       "a": "Saturday the tenth of May"
+      },
+      {
+       "q": "Until what time will the coaches be there?",
+       "a": "Until four"
+      },
+      {
+       "q": "What should people wear?",
+       "a": "Trainers"
+      }
+     ]
+    },
+    {
+     "text": "Jack and Amy are moving house next week. They've hired a van and asked three friends to help them carry the furniture. Amy is worried about her piano, because it's very heavy and the new house has narrow stairs.",
+     "qs": [
+      {
+       "q": "When are Jack and Amy moving house?",
+       "a": "Next week"
+      },
+      {
+       "q": "How many friends will help them?",
+       "a": "Three"
+      },
+      {
+       "q": "Why is Amy worried about her piano?",
+       "a": "It's very heavy and the new house has narrow stairs"
+      }
+     ]
+    },
+    {
+     "text": "Hi Grandma, it's Lily. Thank you for the party invitation. Mum and I will come on Sunday, but Dad has to work. We'll bring a salad and some homemade lemonade. See you at about one o'clock.",
+     "qs": [
+      {
+       "q": "Who can't come to the party?",
+       "a": "Dad (he has to work)"
+      },
+      {
+       "q": "What will they bring?",
+       "a": "A salad and some homemade lemonade"
+      },
+      {
+       "q": "What time will they arrive?",
+       "a": "At about one o'clock"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "rs": [
+    "My sister's graduation ceremony is in July.",
+    "The riding school is just outside the village.",
+    "The garage said my car needs new brakes.",
+    "My grandmother knitted this scarf for me.",
+    "The road is closed because of a fallen tree.",
+    "Do you know if there's a bank near here?",
+    "He finished his homework before dinner.",
+    "We need to book the hotel room by Friday.",
+    "You can recycle glass bottles at the supermarket.",
+    "I'm going to the gym after work tonight.",
+    "The baby woke up three times last night.",
+    "There's a special offer on frozen food this week.",
+    "Please remember to water the plants while I'm away.",
+    "The concert in the park was cancelled because of the rain.",
+    "Can I leave a message for Doctor Brown?",
+    "My brother has just bought his first car.",
+    "The museum café serves the best scones in town."
+   ],
+   "di": [
+    {
+     "photo": "graduation"
+    },
+    {
+     "photo": "horse"
+    },
+    {
+     "photo": "mechanic"
+    },
+    {
+     "photo": "knitting"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Grace left school at sixteen to work in a shop. When she was forty-five, she decided to study for a degree in history in the evenings. It took her six years, because she was also working and looking after her family. Last summer, she finally graduated, and her grandchildren cheered loudly when she walked across the stage.",
+     "keys": "Grace left school at sixteen to work in a shop; at forty-five she studied for a history degree in the evenings; it took six years because she was working and looking after her family; she graduated last summer; her grandchildren cheered when she walked across the stage.",
+     "model": "Grace left school when she was sixteen and worked in a shop. At forty-five, she decided to study history at university in the evenings. It took her six years, because she was working and looking after her family too. Last summer she finally graduated, and her grandchildren cheered loudly when she walked across the stage."
+    },
+    {
+     "text": "Callum's car made a strange noise on the motorway, so he stopped at the next service station. A mechanic there checked the engine and found that the car needed more oil. It only took ten minutes to fix, and the mechanic didn't charge him anything. Callum was so grateful that he wrote a good review online that evening.",
+     "keys": "Callum's car made a strange noise on the motorway; he stopped at the next service station; a mechanic checked the engine and found it needed more oil; it took ten minutes and he didn't charge anything; Callum wrote a good review online that evening.",
+     "model": "Callum's car started making a strange noise on the motorway, so he stopped at the next service station. A mechanic looked at the engine and found that it needed more oil. It only took ten minutes to fix, and the mechanic didn't ask for any money. Callum was very grateful, so that evening he wrote a good review online."
+    },
+    {
+     "text": "A knitting group meets every Wednesday in a café in Swansea. The members are of all ages, from eighteen to ninety. Last winter, they knitted hats and scarves for homeless people in the city. They made over three hundred items, and a local newspaper wrote a story about them.",
+     "keys": "A knitting group meets every Wednesday in a café in Swansea; members are aged from eighteen to ninety; last winter they knitted hats and scarves for homeless people in the city; they made over three hundred items; a local newspaper wrote a story about them.",
+     "model": "There is a knitting group that meets in a café in Swansea every Wednesday. The members are all different ages, from eighteen to ninety. Last winter they knitted hats and scarves for homeless people in the city. They made more than three hundred things, and a local newspaper wrote a story about them."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hello, this is Hill View Riding School. Your daughter's first riding lesson is on Saturday at nine thirty. Please make sure she wears long trousers and boots. We'll give her a riding hat, so she doesn't need to bring one.",
+     "qs": [
+      {
+       "q": "When is the first riding lesson?",
+       "a": "On Saturday at nine thirty"
+      },
+      {
+       "q": "What should the daughter wear?",
+       "a": "Long trousers and boots"
+      },
+      {
+       "q": "What will the school give her?",
+       "a": "A riding hat"
+      }
+     ]
+    },
+    {
+     "text": "Ali has been a car mechanic for twenty years. He has his own garage near the station, where he works with his son. Ali's favourite part of the job is fixing old cars, especially cars from the nineteen sixties.",
+     "qs": [
+      {
+       "q": "How long has Ali been a car mechanic?",
+       "a": "Twenty years"
+      },
+      {
+       "q": "Who does he work with?",
+       "a": "His son"
+      },
+      {
+       "q": "What is his favourite part of the job?",
+       "a": "Fixing old cars (especially from the 1960s)"
+      }
+     ]
+    },
+    {
+     "text": "Congratulations to all our graduates. The ceremony will start at two o'clock in the main hall. Please arrive by one so that you can collect your gown. After the ceremony, there will be tea and cakes in the garden for students and their families.",
+     "qs": [
+      {
+       "q": "Where will the ceremony be?",
+       "a": "In the main hall"
+      },
+      {
+       "q": "Why should students arrive by one?",
+       "a": "To collect their gown"
+      },
+      {
+       "q": "Where will there be tea and cakes?",
+       "a": "In the garden"
+      }
+     ]
+    },
+    {
+     "text": "Hi Mum, it's Ben. Thanks for the jumper you knitted. It's lovely and warm, but the arms are a little too long. Could you make them shorter when I visit at Easter? I'll bring it with me.",
+     "qs": [
+      {
+       "q": "What did Mum knit?",
+       "a": "A jumper"
+      },
+      {
+       "q": "What is the problem with it?",
+       "a": "The arms are a little too long"
+      },
+      {
+       "q": "When will Ben visit?",
+       "a": "At Easter"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "rs": [
+    "The climbing centre has classes for complete beginners.",
+    "We have dinner together as a family every Sunday.",
+    "The garden centre sells plants, tools and seeds.",
+    "The zoo is open every day except Christmas Day.",
+    "Could you pass me the salt and pepper, please?",
+    "Sorry, I didn't realise the shop was closed today.",
+    "She's looking for a part-time job in a shop.",
+    "The next bus to the city centre is in ten minutes.",
+    "There's a lovely smell of fresh coffee in here.",
+    "We'll eat in the garden if it's sunny on Saturday.",
+    "Please keep your dog on a lead in the park.",
+    "My father grows tomatoes in a small greenhouse.",
+    "Our holiday photos are on my computer.",
+    "He always takes the stairs instead of the lift.",
+    "You'll need your passport to open a bank account.",
+    "The swimming pool is closed for cleaning today.",
+    "I'd like to change this shirt for a bigger size."
+   ],
+   "di": [
+    {
+     "photo": "climbing"
+    },
+    {
+     "photo": "dinner"
+    },
+    {
+     "photo": "greenhouse"
+    },
+    {
+     "photo": "zoo"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Marta was afraid of heights, but her friends persuaded her to try indoor climbing. On her first visit, she only climbed halfway up the wall before she came back down. The instructor told her to look at the wall, not at the floor. Three months later, Marta reached the top for the first time, and her friends gave her a big round of applause.",
+     "keys": "Marta was afraid of heights but her friends persuaded her to try indoor climbing; on her first visit she only climbed halfway; the instructor told her to look at the wall, not the floor; three months later she reached the top for the first time; her friends clapped for her.",
+     "model": "Marta was scared of heights, but her friends persuaded her to try indoor climbing. The first time, she only climbed halfway up the wall and then came back down. The instructor told her to look at the wall and not at the floor. Three months later, Marta got to the top for the first time, and her friends all clapped."
+    },
+    {
+     "text": "Every Sunday, the Kaur family cook a big dinner together at their grandmother's house. Everyone has a job: the children wash the vegetables, the parents cook, and Grandma makes the dessert. Last Sunday, the grandmother was ill, so the eldest grandson made her famous rice pudding for the first time. Everyone said it was almost as good as hers.",
+     "keys": "Every Sunday the Kaur family cook a big dinner at their grandmother's house; everyone has a job: children wash vegetables, parents cook, Grandma makes dessert; last Sunday the grandmother was ill; the eldest grandson made her famous rice pudding for the first time; everyone said it was almost as good as hers.",
+     "model": "The Kaur family cook a big dinner together at their grandmother's house every Sunday. Everybody has a job: the children wash the vegetables, the parents cook, and Grandma makes the dessert. Last Sunday the grandmother was ill, so her eldest grandson made her famous rice pudding for the first time. Everyone said it was nearly as good as hers."
+    },
+    {
+     "text": "A zoo in Chester has started a programme where visitors can feed the giraffes. Each visit lasts fifteen minutes, and a keeper explains how giraffes live in the wild. The money from the tickets helps to protect giraffes in Africa. The programme is so popular that people now have to book several weeks in advance.",
+     "keys": "A zoo in Chester started a programme where visitors feed the giraffes; each visit lasts fifteen minutes and a keeper explains how giraffes live in the wild; ticket money helps to protect giraffes in Africa; it is so popular that people must book several weeks ahead.",
+     "model": "A zoo in Chester has a new programme where visitors can feed the giraffes. Each visit is fifteen minutes long, and a keeper explains how giraffes live in the wild. The money from the tickets helps to protect giraffes in Africa. It's very popular, so now people have to book several weeks before they go."
+    }
+   ],
+   "la": [
+    {
+     "text": "Welcome to Oakfield Garden Centre. This weekend, all roses are half price. Our café is serving a special Sunday lunch from twelve until three. Don't forget that our car park closes at five thirty.",
+     "qs": [
+      {
+       "q": "What is half price this weekend?",
+       "a": "All roses"
+      },
+      {
+       "q": "When is the Sunday lunch served?",
+       "a": "From twelve until three"
+      },
+      {
+       "q": "What time does the car park close?",
+       "a": "At five thirty"
+      }
+     ]
+    },
+    {
+     "text": "Hi Sanjay, it's Rob. Are you still coming to the climbing centre on Friday? I've booked us a session at seven. Remember to bring your own shoes, because the ones there are too small for you.",
+     "qs": [
+      {
+       "q": "Where are they going on Friday?",
+       "a": "To the climbing centre"
+      },
+      {
+       "q": "What time is the session?",
+       "a": "At seven"
+      },
+      {
+       "q": "What should Sanjay bring?",
+       "a": "His own shoes"
+      }
+     ]
+    },
+    {
+     "text": "The city zoo has a new baby elephant. She was born last Tuesday and is already walking around with her mother. Visitors can see her every afternoon from two o'clock, and the zoo is asking children to suggest a name for her.",
+     "qs": [
+      {
+       "q": "When was the baby elephant born?",
+       "a": "Last Tuesday"
+      },
+      {
+       "q": "When can visitors see her?",
+       "a": "Every afternoon from two o'clock"
+      },
+      {
+       "q": "What is the zoo asking children to do?",
+       "a": "Suggest a name for her"
+      }
+     ]
+    },
+    {
+     "text": "Paula invited her new colleagues to dinner at her flat. She cooked a fish curry, which is her mother's recipe. One colleague brought a chocolate cake, and they played board games until midnight.",
+     "qs": [
+      {
+       "q": "Who did Paula invite to dinner?",
+       "a": "Her new colleagues"
+      },
+      {
+       "q": "Whose recipe was the curry?",
+       "a": "Her mother's"
+      },
+      {
+       "q": "What did they do until midnight?",
+       "a": "Played board games"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "rs": [
+    "The fire station is having an open day on Saturday.",
+    "We went walking in the hills even though it was foggy.",
+    "The bookshop has a reading corner for children.",
+    "There's always heavy traffic on Monday mornings.",
+    "Please check that your smoke alarm is working.",
+    "How long does it take to get to the airport?",
+    "I've lost the receipt, so I can't return the shoes.",
+    "Train fares go up every January.",
+    "Our cat sleeps on the sofa most of the day.",
+    "You should wear a coat, because it's freezing outside.",
+    "The children are making cards for Mother's Day.",
+    "He's going to take his driving test next month.",
+    "Could you lend me a pen for a moment?",
+    "The new café sells really good homemade soup.",
+    "They hope to buy their own house in a few years.",
+    "There's a market in the square every Friday.",
+    "We need to leave before the rush hour starts."
+   ],
+   "di": [
+    {
+     "photo": "firefighter"
+    },
+    {
+     "photo": "hiking"
+    },
+    {
+     "photo": "bookshop"
+    },
+    {
+     "photo": "traffic"
+    }
+   ],
+   "rt": [
+    {
+     "text": "One night, the smoke alarm in Hannah's kitchen started beeping, and she saw smoke coming from the toaster. She got her children out of the house and called nine nine nine. The fire engine arrived in six minutes, and the firefighters quickly put out the small fire. Afterwards, they checked all the smoke alarms in the house and gave the children stickers.",
+     "keys": "One night Hannah's kitchen smoke alarm beeped and smoke came from the toaster; she got her children out and called 999; the fire engine arrived in six minutes; firefighters quickly put out the small fire; they checked all the smoke alarms and gave the children stickers.",
+     "model": "One night, the smoke alarm in Hannah's kitchen started beeping, and she saw smoke coming out of the toaster. She took her children out of the house and called nine nine nine. The fire engine came in six minutes, and the firefighters put out the small fire very quickly. After that, they checked all the smoke alarms in the house and gave the children some stickers."
+    },
+    {
+     "text": "Last October, a family from Birmingham went for a long walk in the Peak District. In the afternoon, thick fog came down, and they couldn't see the path. The father remembered seeing a farmhouse earlier, so they walked slowly back down the hill. The farmer let them wait in her kitchen and drove them back to their car when the fog cleared.",
+     "keys": "Last October a family from Birmingham walked in the Peak District; in the afternoon thick fog came down and they couldn't see the path; the father remembered a farmhouse, so they walked slowly back down; the farmer let them wait in her kitchen; she drove them to their car when the fog cleared.",
+     "model": "Last October, a family from Birmingham went for a long walk in the Peak District. In the afternoon, thick fog came down, and they couldn't see the path any more. The father remembered a farmhouse they had passed, so they walked slowly back down the hill. The farmer let them wait in her kitchen, and when the fog cleared she drove them back to their car."
+    },
+    {
+     "text": "A small bookshop in York was struggling because many people were buying books online. The owner started a reading club, where customers met every month to talk about a book over tea. She also invited local writers to give talks. Now the shop is busy again, and the reading club has a waiting list.",
+     "keys": "A small bookshop in York was struggling because people bought books online; the owner started a monthly reading club where customers talk about a book over tea; she invited local writers to give talks; now the shop is busy again; the reading club has a waiting list.",
+     "model": "A small bookshop in York had problems, because lots of people were buying their books online. So the owner started a reading club, where customers met once a month to talk about a book and drink tea. She also asked local writers to come and give talks. Now the shop is busy again, and there is even a waiting list for the reading club."
+    }
+   ],
+   "la": [
+    {
+     "text": "Here is the traffic news. The M62 is very busy this morning because of an accident near junction twenty-five. Drivers should expect delays of about forty minutes. If you can, use the A road through the town centre instead.",
+     "qs": [
+      {
+       "q": "Which road is very busy this morning?",
+       "a": "The M62"
+      },
+      {
+       "q": "How long are the delays?",
+       "a": "About forty minutes"
+      },
+      {
+       "q": "Which road should drivers use instead?",
+       "a": "The A road through the town centre"
+      }
+     ]
+    },
+    {
+     "text": "Hi Ellie, it's Kate from the bookshop. The book you ordered has arrived, so you can collect it any time this week. We're open until six every day, except Sunday, when we close at four. The book costs twelve pounds ninety-nine.",
+     "qs": [
+      {
+       "q": "What has arrived at the bookshop?",
+       "a": "The book Ellie ordered"
+      },
+      {
+       "q": "What time does the shop close on Sunday?",
+       "a": "At four"
+      },
+      {
+       "q": "How much does the book cost?",
+       "a": "Twelve pounds ninety-nine (£12.99)"
+      }
+     ]
+    },
+    {
+     "text": "The town's fire station needs new volunteers. Volunteers visit people's homes to check their smoke alarms, and they also teach children about fire safety. Training takes place on Tuesday evenings, and you must be over eighteen.",
+     "qs": [
+      {
+       "q": "What do volunteers check in people's homes?",
+       "a": "Their smoke alarms"
+      },
+      {
+       "q": "What do they teach children about?",
+       "a": "Fire safety"
+      },
+      {
+       "q": "When does the training take place?",
+       "a": "On Tuesday evenings"
+      }
+     ]
+    },
+    {
+     "text": "Dan and his friends walk up a different hill every month. Last weekend, they climbed Snowdon in Wales. It took them three hours to get to the top, but they were disappointed, because it was cloudy and they couldn't see the view.",
+     "qs": [
+      {
+       "q": "How often do they walk up a different hill?",
+       "a": "Every month"
+      },
+      {
+       "q": "How long did it take to get to the top?",
+       "a": "Three hours"
+      },
+      {
+       "q": "Why were they disappointed?",
+       "a": "It was cloudy and they couldn't see the view"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "rs": [
+    "We walked along the pier and ate ice cream.",
+    "The bike shop can fix your puncture in an hour.",
+    "My grandad has learned to video call us on his laptop.",
+    "Volunteers are cleaning the beach this Saturday.",
+    "I'll meet you at the main entrance of the station.",
+    "Could I try this dress on in a smaller size?",
+    "The council is planting new trees along the road.",
+    "There's a long waiting list for the new school.",
+    "He always reads the news on his phone at breakfast.",
+    "We've run out of milk, so I'll pop to the shop.",
+    "The film was much better than I expected.",
+    "Please wash your hands before you start cooking.",
+    "Our flat is on the fourth floor, next to the lift.",
+    "The football match was shown on a big screen.",
+    "I'm saving money for a holiday in Italy.",
+    "It's going to be windy along the coast tomorrow.",
+    "Can you remind me what time the party starts?"
+   ],
+   "di": [
+    {
+     "photo": "pier"
+    },
+    {
+     "photo": "bikeshop"
+    },
+    {
+     "photo": "laptop"
+    },
+    {
+     "photo": "litter"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Every summer, the Taylor family spend a day at the seaside in Brighton. This year, they walked along the pier and played games in the amusement arcade. Their son won a big teddy bear, but on the way back a seagull stole his sandwich. Everyone laughed, and his father bought him a bag of chips instead.",
+     "keys": "Every summer the Taylor family spend a day at the seaside in Brighton; this year they walked along the pier and played games in the arcade; their son won a big teddy bear; on the way back a seagull stole his sandwich; everyone laughed and his father bought him chips.",
+     "model": "The Taylor family go to the seaside in Brighton for a day every summer. This year they walked along the pier and played games in the arcade. Their son won a big teddy bear, but on the way back a seagull stole his sandwich. Everybody laughed, and his dad bought him a bag of chips instead."
+    },
+    {
+     "text": "Joe's bicycle had been in his garage for ten years with flat tyres. When the bus fares went up, he took it to a bike repair shop. The mechanic fixed the tyres and the brakes for thirty pounds. Now Joe cycles to work every day, and he says he feels healthier and saves about fifty pounds a month.",
+     "keys": "Joe's bicycle was in his garage for ten years with flat tyres; when bus fares went up he took it to a bike repair shop; the mechanic fixed the tyres and brakes for thirty pounds; now he cycles to work every day; he feels healthier and saves about fifty pounds a month.",
+     "model": "Joe's bike had been in his garage for ten years, and the tyres were flat. When the bus fares went up, he took it to a bike repair shop. The mechanic fixed the tyres and the brakes, and it cost thirty pounds. Now Joe cycles to work every day. He says he feels healthier, and he saves about fifty pounds a month."
+    },
+    {
+     "text": "Doris is eighty-two and lives on her own. Her family live in Canada, so she only saw them once a year. Last spring, she joined a free computer class at the library, where a teenager taught her how to use a laptop. Now Doris has video calls with her grandchildren every Sunday, and she has even started sending emails.",
+     "keys": "Doris is eighty-two and lives alone; her family live in Canada and she saw them once a year; last spring she joined a free computer class at the library; a teenager taught her to use a laptop; now she video calls her grandchildren every Sunday and sends emails.",
+     "model": "Doris is eighty-two years old and lives alone. Her family live in Canada, so she used to see them only once a year. Last spring she joined a free computer class at the library, and a teenager taught her how to use a laptop. Now Doris has a video call with her grandchildren every Sunday, and she even sends emails."
+    }
+   ],
+   "la": [
+    {
+     "text": "This is a message for all volunteers. The beach clean will start at ten o'clock on Saturday at the car park next to the lifeboat station. We'll give you gloves and bags, but please bring a bottle of water and some sun cream. It should finish by about one.",
+     "qs": [
+      {
+       "q": "Where will the beach clean start?",
+       "a": "At the car park next to the lifeboat station"
+      },
+      {
+       "q": "What should volunteers bring?",
+       "a": "A bottle of water and sun cream"
+      },
+      {
+       "q": "What time should it finish?",
+       "a": "By about one"
+      }
+     ]
+    },
+    {
+     "text": "Hello, this is Wheels Bike Shop. Your bicycle is ready. We've changed the chain and fixed the back light. The cost is twenty-five pounds, and you can collect it any day before five.",
+     "qs": [
+      {
+       "q": "What did the shop change?",
+       "a": "The chain"
+      },
+      {
+       "q": "What did they fix?",
+       "a": "The back light"
+      },
+      {
+       "q": "How much does it cost?",
+       "a": "Twenty-five pounds"
+      }
+     ]
+    },
+    {
+     "text": "Harry is learning to use a laptop at his local library. His teacher is a student called Zara, who comes every Wednesday morning. So far, Harry has learned to send emails and to look at photos of his grandchildren online.",
+     "qs": [
+      {
+       "q": "Where is Harry learning to use a laptop?",
+       "a": "At his local library"
+      },
+      {
+       "q": "Who is his teacher?",
+       "a": "A student called Zara"
+      },
+      {
+       "q": "What has Harry learned so far?",
+       "a": "To send emails and look at photos of his grandchildren online"
+      }
+     ]
+    },
+    {
+     "text": "Welcome to Southsea Pier. The pier is open from nine in the morning until ten at night. Please don't feed the seagulls, and keep children away from the edge. Our restaurant at the end of the pier is open for lunch and dinner.",
+     "qs": [
+      {
+       "q": "Until what time is the pier open?",
+       "a": "Ten at night"
+      },
+      {
+       "q": "What shouldn't visitors feed?",
+       "a": "The seagulls"
+      },
+      {
+       "q": "Where is the restaurant?",
+       "a": "At the end of the pier"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "rs": [
+    "The leaves in the garden need to be swept up.",
+    "The vet gave our dog some tablets for his ear.",
+    "The fireworks display starts at seven o'clock.",
+    "You can hire a rowing boat on the lake in summer.",
+    "I've made an appointment with the optician.",
+    "It's quicker to go by train than by car.",
+    "My neighbour is looking after our fish this week.",
+    "Please don't forget to bring your library card.",
+    "The cake needs to cook for another ten minutes.",
+    "I'm not sure which bus goes to the hospital.",
+    "We put up the Christmas tree last weekend.",
+    "He works from home on Mondays and Fridays.",
+    "The traffic lights at the crossroads aren't working.",
+    "They're building a new sports centre near the school.",
+    "Could you write down your phone number for me?",
+    "The kitchen is the warmest room in our house.",
+    "She learnt to speak English by watching television."
+   ],
+   "di": [
+    {
+     "photo": "leaves"
+    },
+    {
+     "photo": "vet"
+    },
+    {
+     "photo": "fireworks"
+    },
+    {
+     "photo": "rowing"
+    }
+   ],
+   "rt": [
+    {
+     "text": "Last autumn, Mr Hughes was too ill to clear the leaves from his garden. His neighbours' children noticed and offered to help after school. They raked all the leaves into big piles, but first they spent an hour jumping into them. Mr Hughes watched from his window and laughed. To say thank you, he made them hot chocolate and gave them some apples from his tree.",
+     "keys": "Last autumn Mr Hughes was too ill to clear the leaves from his garden; his neighbours' children offered to help after school; they raked the leaves into piles but first jumped in them for an hour; he watched from the window and laughed; he made them hot chocolate and gave them apples from his tree.",
+     "model": "Last autumn, Mr Hughes was ill and couldn't clear the leaves in his garden. The children next door noticed, so they offered to help after school. They raked all the leaves into big piles, but first they spent an hour jumping in them. Mr Hughes watched from his window and laughed. To thank them, he made hot chocolate and gave them some apples from his tree."
+    },
+    {
+     "text": "Mia found a tiny white kitten in her garden on a cold, rainy night. It was very thin and wet, so she took it to the vet the next morning. The vet checked the kitten and said it was about six weeks old and healthy. Nobody came to look for it, so Mia decided to keep it and called it Snowy.",
+     "keys": "Mia found a tiny white kitten in her garden on a cold, rainy night; it was thin and wet so she took it to the vet the next morning; the vet said it was about six weeks old and healthy; nobody came to look for it; she kept it and called it Snowy.",
+     "model": "On a cold and rainy night, Mia found a tiny white kitten in her garden. It was very thin and wet, so the next morning she took it to the vet. The vet checked it and said it was about six weeks old and healthy. Nobody came to look for the kitten, so Mia kept it, and she called it Snowy."
+    },
+    {
+     "text": "Every year on the fifth of November, a town in Sussex holds a big fireworks display in the park. Last year, the council worried that the loud bangs were frightening pets and older people. So they decided to try quieter fireworks, with more colour and less noise. Most people said they enjoyed the display even more than before.",
+     "keys": "Every fifth of November a Sussex town holds a big fireworks display in the park; last year the council worried the loud bangs frightened pets and older people; they tried quieter fireworks with more colour and less noise; most people enjoyed it even more than before.",
+     "model": "A town in Sussex has a big fireworks display in the park every year on the fifth of November. Last year, the council was worried that the loud bangs were scaring pets and older people. So they tried quieter fireworks, with more colour and less noise. Most people said they liked the display even more than before."
+    }
+   ],
+   "la": [
+    {
+     "text": "Hello, this is Parkside Vets. We're calling to remind you that your dog, Max, is due for his yearly check-up. We have appointments available on Thursday morning or Saturday afternoon. Please call us back to book, and don't forget to bring his vaccination card.",
+     "qs": [
+      {
+       "q": "What is the dog's name?",
+       "a": "Max"
+      },
+      {
+       "q": "When are appointments available?",
+       "a": "Thursday morning or Saturday afternoon"
+      },
+      {
+       "q": "What should you bring?",
+       "a": "His vaccination card"
+      }
+     ]
+    },
+    {
+     "text": "The Bonfire Night celebration in Victoria Park will start at six o'clock with a bonfire, and the fireworks will begin at seven thirty. Entry is free, but there will be a collection for the local hospital. Please leave sparklers and pets at home.",
+     "qs": [
+      {
+       "q": "What time will the fireworks begin?",
+       "a": "At seven thirty"
+      },
+      {
+       "q": "How much does it cost to get in?",
+       "a": "Nothing (entry is free)"
+      },
+      {
+       "q": "What should people leave at home?",
+       "a": "Sparklers and pets"
+      }
+     ]
+    },
+    {
+     "text": "Ruby and her dad went rowing on the lake last Sunday. Her dad rowed to the island in the middle, and then Ruby rowed back. It took her twice as long, but she was very proud of herself.",
+     "qs": [
+      {
+       "q": "When did they go rowing?",
+       "a": "Last Sunday"
+      },
+      {
+       "q": "Where did her dad row to?",
+       "a": "To the island in the middle of the lake"
+      },
+      {
+       "q": "How did Ruby feel?",
+       "a": "Very proud of herself"
+      }
+     ]
+    },
+    {
+     "text": "Hi Tom, it's Sue next door. The wind last night blew lots of leaves from our tree into your garden. My son can come and clear them up on Saturday morning, if that's OK with you. Just let me know.",
+     "qs": [
+      {
+       "q": "Who is calling Tom?",
+       "a": "Sue, his neighbour"
+      },
+      {
+       "q": "What happened last night?",
+       "a": "The wind blew lots of leaves into his garden"
+      },
+      {
+       "q": "When can her son clear them up?",
+       "a": "On Saturday morning"
       }
      ]
     }

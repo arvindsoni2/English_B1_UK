@@ -13,7 +13,7 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 
 ## Must have
 - Same four tasks and counts as the real test: Repeat Sentence (17), Describe Image (4), Retell Story (3),
-  Story: Listen and Answer (4 × 3 questions). Ten full mocks with original content, plus a mixed mock drawn from all ten.
+  Story: Listen and Answer (4 × 3 questions). Twenty full mocks with original content (11–20 added Dec 2026, same B1 level), plus a mixed mock drawn from all twenty.
 - **Strict mock**: audio once, no re-record, auto-start recording after the beep, stop on 3 s silence, no going back.
   Next is greyed out while a prompt plays or counts down, ignores double-clicks, and every answer ends on the same
   "Completed" screen, so a stray click can't skip a question or the Listen and Answer story.
@@ -22,7 +22,7 @@ One learner (plus the family member who set it up). No accounts. A shared passco
 - Pronunciation and fluency scores per answer, with the words that need work.
 - Content marking against a B1 rubric, with a model answer for each item.
 - Estimated pass / borderline / not yet, progress over time.
-- Home is a guided dashboard: the next mock to take, a 10-mock tracker, how ready she is, tasks weakest first,
+- Home is a guided dashboard: the next mock to take, a 20-mock tracker, how ready she is, tasks weakest first,
   the latest tips, and recent results, all on one laptop screen without scrolling through long sections.
 - Light mode by default, with a switch in the header for dark mode (remembered on the device).
 - Works in Chrome, Edge and Safari, desktop and phone.
