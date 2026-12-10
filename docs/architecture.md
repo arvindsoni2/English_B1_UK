@@ -46,7 +46,10 @@ flowchart TD
   ATT --> L3[Last 3 mocks]
   L3 --> READY[How ready you are<br/>same rule as results:<br/>avg 60+, no task below 45]
   L3 --> TASKS[Practise one task<br/>weakest first, bar vs 60]
-  ATT --> TIPS[Work on next<br/>latest tips + words]
+  ATT --> TIPS[Work on next<br/>latest tips]
+  ATT --> WL[Words to practise<br/>problem words from all mocks,<br/>minus words said well since]
+  WL --> WP((word practice<br/>hear, say, score via /api/assess;<br/>80+ takes it off the list))
+  ATT --> PROG[Your progress<br/>4 small line charts, last 12 mocks,<br/>dashed pass line at 60]
   ATT --> REC[Recent results<br/>+ All results table]
   NEXT --> RUN((run mock))
   TRACK --> RUN

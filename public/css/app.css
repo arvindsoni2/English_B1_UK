@@ -93,6 +93,22 @@ button,select,input{font:inherit}
 .about[open] summary{margin-bottom:14px}
 .about h3{font-size:18px;margin:18px 0 6px}.about ul{margin:0;padding-left:20px}
 .foot{margin:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin-top:14px}
+.pchart{margin:0}
+.pchart figcaption{font-size:15px;line-height:1.35}
+.pchart figcaption>span{display:block;margin-top:2px}
+.pchart .pv{font-size:20px;font-variant-numeric:tabular-nums}
+.pchart svg{display:block;width:100%;height:auto;overflow:visible}
+.pchart .gl{stroke:var(--line);stroke-width:1}
+.pchart .pass{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 3;opacity:.7}
+.pchart .ax{fill:var(--mut);font-size:11px}
+.pchart .ln{fill:none;stroke:var(--blueText);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pchart .pt circle{fill:var(--blueText);stroke:var(--paper);stroke-width:2}
+.pchart .pt circle.hit{fill:transparent;stroke:none}
+.pchart .pt:hover circle:not(.hit),.pchart .pt:focus circle:not(.hit){r:6}
+.pchart .pt:focus{outline:none}
+.bigword{font-size:clamp(34px,5vw,48px);font-weight:700;margin:16px 0 4px;letter-spacing:.01em}
+.okmsg{border:1px solid var(--ok);color:var(--ok)}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 select{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:16px}

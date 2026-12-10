@@ -119,6 +119,17 @@ async def main():
         assert 'How ready' in await pg.inner_text('#ready')
         await pg.click('#allBtn'); await pg.wait_for_timeout(400)
         assert 'Mock 1' in await pg.inner_text('#hist')
+        # progress: four small charts once there are two mocks (local state may only have one)
+        charts = len(await pg.query_selector_all('#prog .pchart'))
+        assert charts == 4 or 'After two mocks' in await pg.inner_text('#prog'), charts
+        # word practice: the mock flagged a word, so the list and the button appear
+        await pg.wait_for_selector('#wordGo'); await pg.click('#wordGo')
+        await pg.wait_for_selector('.bigword'); assert 'Word practice' in await pg.inner_text('#dTitle')
+        await pg.wait_for_timeout(500); await pg.click('#wSay')
+        await pg.wait_for_function("/Well said|Nearly|Keep practising|didn't hear/.test(document.querySelector('#wOut').innerText)", timeout=20000)
+        await pg.screenshot(path=f'{OUT}/8b-word-practice.png')
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(800)
+        assert await pg.is_hidden('#drv')
         await pg.click('#navAbout'); await pg.wait_for_timeout(400)
         assert await pg.evaluate("document.querySelector('#about').open")
         await pg.evaluate('window.scrollTo(0, 0)')
