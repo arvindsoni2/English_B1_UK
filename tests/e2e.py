@@ -80,7 +80,7 @@ async def main():
         await pg.wait_for_selector('#picTest .pic.failed', timeout=30000)
         assert "didn't load" in await pg.inner_text('#picTest')
         await pg.evaluate("document.querySelector('#picTest').remove()")
-        assert len(await pg.query_selector_all('.mock')) == 20, 'expected 20 mock squares'
+        assert len(await pg.query_selector_all('.mock')) == 25, 'expected 25 mock squares'
         assert 'Mock' in await pg.inner_text('#nextH')   # which one depends on past local attempts
         await pg.select_option('#pMock', '0')
 
