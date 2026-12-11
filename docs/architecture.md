@@ -27,8 +27,8 @@ flowchart LR
   UI --> AUTH
   UI -->|prompt text| TTS --> KV
   TTS -->|cache miss| AZT
-  UI -->|Describe Image| IMG --> KV
-  IMG -->|cache miss| UNS
+  UI -->|"Describe Image: photos fetched at test start<br/>25 s prep starts once the photo shows<br/>3 tries, then Try again"| IMG --> KV
+  IMG -->|cache miss, 1 retry, 10 s timeout| UNS
   MIC -->|WAV| ASSESS --> AZS
   UI -->|transcripts| MARK --> LLM
   UI --> ATT --> D1
