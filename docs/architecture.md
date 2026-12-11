@@ -42,7 +42,7 @@ It answers "what do I do next?" on one screen; the test screens keep the test-ce
 ```mermaid
 flowchart TD
   ATT[(Past attempts<br/>newest first)] --> NEXT[Next step<br/>first mock not taken,<br/>else lowest last score]
-  ATT --> TRACK[20-mock tracker<br/>colour = last result]
+  ATT --> TRACK[25-mock tracker<br/>colour = last result]
   ATT --> L3[Last 3 mocks]
   L3 --> READY[How ready you are<br/>same rule as results:<br/>avg 60+, no task below 45]
   L3 --> TASKS[Practise one task<br/>weakest first, bar vs 60]
@@ -53,7 +53,7 @@ flowchart TD
   ATT --> REC[Recent results<br/>+ All results table]
   NEXT --> RUN((run mock))
   TRACK --> RUN
-  MIX[Mixed mock<br/>17 + 4 + 3 + 4×3 drawn<br/>from all 20] --> RUN
+  MIX[Mixed mock<br/>17 + 4 + 3 + 4×3 drawn<br/>from all 25] --> RUN
   TASKS --> PR((run practice))
 ```
 
