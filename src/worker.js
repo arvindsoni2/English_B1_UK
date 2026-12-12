@@ -188,6 +188,17 @@ async function assessSegment(env, seg, ref) {
     completeness: g('CompletenessScore'), pron: g('PronScore')
   };
 }
+/** Azure refused or failed (monthly free limit used up, service down, bad key). The app pauses and offers a retry. */
+function speechDown(status) {
+  return json({ error: 'Speech scoring is not available right now', unavailable: true, status }, 503);
+}
+/** Cheap check that Azure speech-to-text is answering: half a second of silence. */
+async function health(url, env) {
+  if (env.MOCK === '1') return json({ speech: !url.searchParams.get('fail') });
+  if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION) return json({ speech: false, status: 0 });
+  try { await azureRecognise(env, silentWav(0.5)); return json({ speech: true }); }
+  catch (e) { console.error('azure health failed', e.status || String(e)); return json({ speech: false, status: e.status || 0 }); }
+}
 async function assess(req, url, env) {
   const ref = (url.searchParams.get('ref') || '').trim().slice(0, 400);
   const buf = await req.arrayBuffer();
@@ -196,6 +207,7 @@ async function assess(req, url, env) {
   const seconds = +(pcm.length / SR).toFixed(1);
   if (rms(pcm) < 0.002 || pcm.length < SR * 0.3) return json({ transcript: '', seconds, empty: true, scores: null, words: [] });
   if (env.MOCK === '1') {
+    if (url.searchParams.get('fail')) return speechDown(503);
     const t = ref || 'There are some people in a park and a dog is running after a ball.';
     return json({ transcript: t, seconds, mock: true, scores: { accuracy: 78, fluency: 70, prosody: 66, completeness: ref ? 100 : null, pron: 74 }, words: t.split(' ').map((w, i) => ({ w, acc: i === 2 ? 45 : 88, err: i === 2 ? 'Mispronunciation' : 'None' })) });
   }
@@ -203,7 +215,13 @@ async function assess(req, url, env) {
   const segs = segments(pcm);
   const parts = [];
   // Scripted answers (Repeat Sentence, the mic check) are short, so they're one segment scored against the script.
-  for (const s of segs) parts.push(await assessSegment(env, s, segs.length === 1 ? ref : ''));
+  try {
+    for (const s of segs) parts.push(await assessSegment(env, s, segs.length === 1 ? ref : ''));
+  } catch (e) {
+    if (!e.status) throw e;
+    console.error('azure speech failed', e.status);
+    return speechDown(e.status);
+  }
   const scored = parts.filter(p => p.n && p.accuracy != null);
   const wavg = k => {
     const xs = scored.filter(p => p[k] != null);
@@ -365,6 +383,7 @@ export default {
         case 'GET /api/tts': return await tts(url, env, ctx);
         case 'GET /api/img': return await img(url, env, ctx);
         case 'POST /api/assess': return await assess(req, url, env);
+        case 'GET /api/health': return await health(url, env);
         case 'POST /api/mark': return await mark(req, env);
         case 'GET /api/attempts': return await listAttempts(env);
         case 'POST /api/attempts': return await saveAttempt(req, env);

@@ -14,6 +14,7 @@ flowchart LR
     TTS[/api/tts/]
     IMG[/api/img/]
     ASSESS[/api/assess/]
+    HEALTH[/api/health<br/>0.5 s silence check/]
     MARK[/api/mark/]
     ATT[/api/attempts/]
   end
@@ -30,6 +31,7 @@ flowchart LR
   UI -->|"Describe Image: photos fetched at test start<br/>25 s prep starts once the photo shows<br/>3 tries, then Try again"| IMG --> KV
   IMG -->|cache miss, 1 retry, 10 s timeout| UNS
   MIC -->|WAV| ASSESS --> AZS
+  UI -->|before a test, and to retry| HEALTH --> AZS
   UI -->|transcripts| MARK --> LLM
   UI --> ATT --> D1
 ```
@@ -75,11 +77,19 @@ sequenceDiagram
     W->>A: assess against its own transcript
   end
   W-->>B: transcript, accuracy, fluency, prosody, per-word errors
+  opt Azure refuses (monthly limit used up, down)
+    W-->>B: 503 "Speech scoring is not available right now"
+    B->>B: pause the test, explain, Try again via /api/health
+    B->>W: re-send the answers that failed
+  end
   B->>W: POST /api/mark (transcripts + task details)
   W->>L: rubric prompt, JSON out
   W-->>B: content score, feedback, next-time tip
   B->>B: combine, estimate pass/fail, save to D1
 ```
+
+If any answer still can't be scored when the mock ends, those answers show "not scored"
+(never 0) and the attempt is **not** saved, so an outage can't spoil the progress chart.
 
 ## Item score
 
