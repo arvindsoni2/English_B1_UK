@@ -186,3 +186,4 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 details.it{border-bottom:1px solid var(--line);padding:10px 0}
 details.it summary{cursor:pointer;display:flex;gap:10px;justify-content:space-between;align-items:baseline;min-height:32px}
 details.it .fb{margin-top:8px}
+.pic img[src^="/charts/"]{background:#fff} /* charts: white around the chart, not black bars */

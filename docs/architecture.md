@@ -30,6 +30,7 @@ flowchart LR
   TTS -->|cache miss| AZT
   UI -->|"Describe Image: photos fetched at test start<br/>25 s prep starts once the photo shows<br/>3 tries, then Try again"| IMG --> KV
   IMG -->|cache miss, 1 retry, 10 s timeout| UNS
+  UI -->|"charts (mocks 22-25)<br/>/charts/*.svg, static"| CH[public/charts<br/>tools/make_charts.py]
   MIC -->|WAV| ASSESS --> AZS
   UI -->|before a test, and to retry| HEALTH --> AZS
   UI -->|transcripts| MARK --> LLM

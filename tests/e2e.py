@@ -80,6 +80,13 @@ async def main():
         await pg.wait_for_selector('#picTest .pic.failed', timeout=30000)
         assert "didn't load" in await pg.inner_text('#picTest')
         await pg.evaluate("document.querySelector('#picTest').remove()")
+        # charts (mocks 22-25) are our own SVG files and must load in the same frame
+        bad = await pg.evaluate("Promise.all(Object.entries(window.PHOTOS).filter(([k, v]) => v.src).map(([k, v]) => fetch(v.src).then(r => r.ok && (r.headers.get('content-type') || '').includes('svg') ? null : k)))")
+        assert not [b for b in bad if b], bad
+        assert await pg.evaluate("window.BANK.mocks.slice(21).every(m => m.di.filter(d => window.PHOTOS[d.photo].chart).length === 2)"), 'mocks 22-25 each have 2 charts'
+        await pg.evaluate("(() => { const h = document.createElement('div'); h.id = 'chartTest'; document.body.append(h); window.__b1.showPhoto(h, 'travel'); })()")
+        await pg.wait_for_function("document.querySelector('#chartTest .pic img').naturalWidth > 0 && !document.querySelector('#chartTest .pic').classList.contains('loading')", timeout=15000)
+        await pg.evaluate("document.querySelector('#chartTest').remove()")
         assert len(await pg.query_selector_all('.mock')) == 25, 'expected 25 mock squares'
         assert 'Mock' in await pg.inner_text('#nextH')   # which one depends on past local attempts
         await pg.select_option('#pMock', '0')

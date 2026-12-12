@@ -11,28 +11,28 @@ const INSTR = {
   la: 'You will hear a short story, then three questions about it. Give a simple, short answer to each question. Often one word or a few words is enough.'
 };
 const P = window.PHOTOS;
-const imgSrc = name => '/api/img?id=' + encodeURIComponent(P[name].id);
-const photoHtml = (name, cls = 'pic') => `<div class="${cls}"><img src="${imgSrc(name)}" alt="Photo to describe" decoding="async"></div>`;
+const imgSrc = name => P[name].src || '/api/img?id=' + encodeURIComponent(P[name].id); // charts are our own files
+const photoHtml = (name, cls = 'pic') => `<div class="${cls}"><img src="${imgSrc(name)}" alt="Picture to describe" decoding="async"></div>`;
 /* Describe Image: show the photo in a fixed frame with "Loading photo…", retry a failed load, and
    resolve only once it is on screen, so the preparation time never starts on an empty box. */
 const PIC_CACHE = {};
 function warmPhoto(name) { if (!PIC_CACHE[name]) { const im = new Image(); im.src = imgSrc(name); PIC_CACHE[name] = im; } }
 function showPhoto(host, name) {
-  host.innerHTML = `<div class="pic frame loading"><img alt="Photo to describe" decoding="async"><p class="picmsg" role="status">Loading photo…</p></div>`;
+  host.innerHTML = `<div class="pic frame loading"><img alt="Picture to describe" decoding="async"><p class="picmsg" role="status">Loading picture…</p></div>`;
   const box = host.firstElementChild, im = box.querySelector('img'), msg = box.querySelector('.picmsg');
   return new Promise(resolve => {
     let tries = 0, timer;
     const load = () => {
       clearTimeout(timer); tries++;
-      box.className = 'pic frame loading'; msg.textContent = tries > 1 ? 'Loading photo… (trying again)' : 'Loading photo…';
-      im.src = imgSrc(name) + (tries > 1 ? '&r=' + tries + '-' + Date.now() : '');
+      box.className = 'pic frame loading'; msg.textContent = tries > 1 ? 'Loading picture… (trying again)' : 'Loading picture…';
+      const u = imgSrc(name); im.src = u + (tries > 1 ? (u.includes('?') ? '&' : '?') + 'r=' + tries + '-' + Date.now() : '');
       timer = setTimeout(fail, 15000); // a stuck request counts as a failure
     };
     const fail = () => {
       clearTimeout(timer); im.removeAttribute('src');
       if (tries < 3) { setTimeout(load, tries * 1500); return; }
       box.className = 'pic frame failed';
-      msg.innerHTML = `The photo didn't load. Check your internet connection, then <button class="btn sm" type="button">Try again</button>`;
+      msg.innerHTML = `The picture didn't load. Check your internet connection, then <button class="btn sm" type="button">Try again</button>`;
       msg.querySelector('button').onclick = () => { tries = 0; load(); };
       console.warn('photo failed to load', name);
     };
@@ -41,7 +41,7 @@ function showPhoto(host, name) {
     load();
   });
 }
-const credit = name => `<p class="small" style="margin:4px 0 0">Photo: <a href="https://unsplash.com/photos/${esc(P[name].page)}" target="_blank" rel="noopener">Unsplash</a></p>`;
+const credit = name => P[name].chart ? '' : `<p class="small" style="margin:4px 0 0">Photo: <a href="https://unsplash.com/photos/${esc(P[name].page)}" target="_blank" rel="noopener">Unsplash</a></p>`;
 const MIC_SENTENCE = 'I am taking this test to show my English speaking and listening skills.';
 let ST = { azure: false, marker: 'none', mock: false };
 
@@ -507,7 +507,7 @@ async function loadHist() {
 }
 const TASKS = {
   rs: 'Listen to a sentence, then say it back exactly. 17 in a mock.',
-  di: 'Talk about a photo: 25 s to prepare, 40 s to speak. 4 in a mock.',
+  di: 'Talk about a photo or a chart: 25 s to prepare, 40 s to speak. 4 in a mock.',
   rt: 'Listen to a short story, then tell it in your own words. 3 in a mock.',
   la: 'Hear a short story and answer 3 questions about it. 4 stories in a mock.'
 };
