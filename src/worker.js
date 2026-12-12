@@ -158,7 +158,12 @@ async function azureRecognise(env, wavBuf, pa) {
   };
   if (pa) headers['Pronunciation-Assessment'] = b64(JSON.stringify(pa));
   const r = await fetch(`https://${env.AZURE_SPEECH_REGION}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-GB&format=detailed`, { method: 'POST', headers, body: wavBuf });
-  if (!r.ok) { const e = new Error(`Azure speech ${r.status}`); e.status = r.status; throw e; }
+  if (!r.ok) {
+    const e = new Error(`Azure speech ${r.status}`); e.status = r.status;
+    e.detail = (await r.text().catch(() => '')).slice(0, 300); // Azure's reason, e.g. quota or bad request (never contains the key)
+    console.error('azure speech', r.status, e.detail);
+    throw e;
+  }
   return r.json();
 }
 async function assessSegment(env, seg, ref) {
@@ -194,10 +199,10 @@ function speechDown(status) {
 }
 /** Cheap check that Azure speech-to-text is answering: half a second of silence. */
 async function health(url, env) {
-  if (env.MOCK === '1') return json({ speech: !url.searchParams.get('fail') });
+  if (env.MOCK === '1' && !url.searchParams.get('real')) return json({ speech: !url.searchParams.get('fail') });
   if (!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION) return json({ speech: false, status: 0 });
   try { await azureRecognise(env, silentWav(0.5)); return json({ speech: true }); }
-  catch (e) { console.error('azure health failed', e.status || String(e)); return json({ speech: false, status: e.status || 0 }); }
+  catch (e) { console.error('azure health failed', e.status || String(e)); return json({ speech: false, status: e.status || 0, detail: e.detail || String(e.message || e) }); }
 }
 async function assess(req, url, env) {
   const ref = (url.searchParams.get('ref') || '').trim().slice(0, 400);
