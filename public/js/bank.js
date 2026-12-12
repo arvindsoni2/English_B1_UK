@@ -2611,13 +2611,13 @@ window.BANK = {
      "photo": "barber"
     },
     {
+     "photo": "travel"
+    },
+    {
      "photo": "lemonade"
     },
     {
-     "photo": "rug"
-    },
-    {
-     "photo": "waiter"
+     "photo": "parkvisits"
     }
    ],
    "rt": [
@@ -2734,13 +2734,13 @@ window.BANK = {
      "photo": "storytime"
     },
     {
+     "photo": "hobbies"
+    },
+    {
      "photo": "sledging"
     },
     {
-     "photo": "familymeal"
-    },
-    {
-     "photo": "xmastree"
+     "photo": "libraryhours"
     }
    ],
    "rt": [
@@ -2857,13 +2857,13 @@ window.BANK = {
      "photo": "cookingclass"
     },
     {
-     "photo": "groomer"
+     "photo": "rainfall"
     },
     {
      "photo": "wedding"
     },
     {
-     "photo": "decorating"
+     "photo": "budget"
     }
    ],
    "rt": [
@@ -2977,16 +2977,16 @@ window.BANK = {
    ],
    "di": [
     {
-     "photo": "homework"
-    },
-    {
      "photo": "rockpool"
     },
     {
-     "photo": "picture"
+     "photo": "cinematickets"
     },
     {
      "photo": "dogbath"
+    },
+    {
+     "photo": "recycling"
     }
    ],
    "rt": [

@@ -1,11 +1,11 @@
 # English B1 UK — speaking & listening test simulator
 
 Practice simulator for **PTE Home B1**, the UK English test for British citizenship. Twenty-five full timed mock
-tests (plus a mixed mock drawn from all twenty-five), a guided home dashboard with progress charts, word practice for mispronounced words, and per-task practice (from one mock or mixed from all twenty-five), with real photos for Describe Image, with British audio, real microphone recording, pronunciation scoring
+tests (plus a mixed mock drawn from all twenty-five), a guided home dashboard with progress charts, word practice for mispronounced words, and per-task practice (from one mock or mixed from all twenty-five), with real photos for Describe Image (plus bar, line, pie and table charts in mocks 22–25), with British audio, real microphone recording, pronunciation scoring
 (Azure Speech) and examiner-style content feedback (an LLM).
 
 Independent practice tool. Not affiliated with Pearson. All questions are original. Describe Image photos are from
-[Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license); each photo is credited in the review screens.
+[Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license); each photo is credited in the review screens. The charts are drawn for this simulator (`tools/make_charts.py`).
 
 - What and why: [docs/PRD.md](docs/PRD.md)
 - How it works: [docs/architecture.md](docs/architecture.md)
