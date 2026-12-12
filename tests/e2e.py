@@ -22,8 +22,8 @@ async def main():
         pg = await ctx.new_page()
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
         # Expected noise: Google Fonts unreachable offline, the deliberate wrong-passcode 401,
-        # and the deliberately broken photo (400) in the photo-retry check.
-        pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401', '400 (Bad Request)')) and errs.append(m.text))
+        # the deliberately broken photo (400) in the photo-retry check, and the pretend speech outage (503).
+        pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_TUNNEL', 'ERR_NAME_NOT_RESOLVED', '401', '400 (Bad Request)', '503')) and errs.append(m.text))
         async def nxt():
             # Next is greyed out while prompts play and ignores clicks for a moment after it turns on
             await pg.wait_for_function("!document.querySelector('#bNext').disabled", timeout=60000)
@@ -91,6 +91,28 @@ async def main():
         assert 'Mixed mock' in await pg.inner_text('#dTitle')
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
         assert await pg.is_hidden('#drv'), 'driver should close after leaving'
+
+        # 4d. speech service down: explained before starting, and a pause with Try again mid-practice
+        await pg.evaluate("window.__b1.failSpeech(true)")
+        await pg.click('[data-t=rs]')
+        await pg.wait_for_selector("text=Speech scoring isn't available right now", timeout=15000)
+        await pg.screenshot(path=f'{OUT}/4d-speech-down.png')
+        await pg.click('#dBtns button:not(#bNext)')   # Close
+        await pg.wait_for_timeout(500); assert await pg.is_hidden('#drv'), 'Close should leave'
+        await pg.evaluate("window.__b1.failSpeech(false)")
+        await pg.click('[data-t=rs]')
+        await pg.wait_for_selector('.status.rec', timeout=40000)
+        await pg.evaluate("window.__b1.failSpeech(true)")   # the service fails while she answers
+        await pg.wait_for_function("document.querySelector('.fb') && /not available/.test(document.querySelector('.fb').innerText)", timeout=40000)
+        await nxt()
+        await pg.wait_for_selector('text=Speech scoring has stopped working', timeout=15000)
+        await pg.screenshot(path=f'{OUT}/4e-speech-paused.png')
+        await pg.evaluate("window.__b1.failSpeech(false)")
+        await nxt()                                         # Try again -> carries on with the next sentence
+        await pg.wait_for_selector('.status.rec', timeout=40000)
+        await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
+        lost = await pg.evaluate("(() => { const it = { t: 'di', as: { down: true, transcript: '' } }; window.__b1.combine(it); return it.score; })()")
+        assert lost is None, 'an answer lost to an outage is not scored 0'
 
         # 5. full mock: answer the first Repeat Sentence for real, skip the rest
         await pg.click('[data-mock="0"]')

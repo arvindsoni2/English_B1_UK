@@ -239,7 +239,7 @@ async function equipmentCheck(final = 'Start test') {
     if (!r.blob) { host.innerHTML = `<div class="fallback">We didn't hear anything. Check that the right microphone is selected and not muted, then try again.</div>`; $('#eqMic').disabled = false; return; }
     host.innerHTML = `<div class="fallback">Checking…</div>`;
     const a = await assessBlob(r.blob, MIC_SENTENCE);
-    host.innerHTML = `<div class="fallback">${a.error ? `We recorded you, but scoring isn't working yet (${esc(a.error)}).` : `We heard: <b>${esc(a.transcript) || '(nothing clear)'}</b>${a.scores ? `<br>Pronunciation <b>${a.scores.pron ?? '–'}</b> · Accuracy ${a.scores.accuracy ?? '–'} · Fluency ${a.scores.fluency ?? '–'}` : ''}`}</div>
+    host.innerHTML = `<div class="fallback">${a.down ? `We recorded you, but speech scoring isn't available right now. ${DOWN_HELP}` : a.error ? `We recorded you, but scoring isn't working yet (${esc(a.error)}).` : `We heard: <b>${esc(a.transcript) || '(nothing clear)'}</b>${a.scores ? `<br>Pronunciation <b>${a.scores.pron ?? '–'}</b> · Accuracy ${a.scores.accuracy ?? '–'} · Fluency ${a.scores.fluency ?? '–'}` : ''}`}</div>
       <div class="acts" style="margin-top:8px"><button class="btn sm" id="eqHear">Play my recording</button></div>`;
     $('#eqHear').onclick = () => { player.src = r.url; player.playbackRate = 1; player.play().catch(() => {}); };
     $('#eqMic').disabled = false;
@@ -276,9 +276,43 @@ function scoreRS(target, resp) {
 const wc = s => (s || '').split(/\s+/).filter(Boolean).length;
 const avg = a => { const v = a.filter(x => x != null && !isNaN(x)); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : null; };
 
+/* ---------------- speech service outages ---------------- */
+let FAIL = false; // tests only: the MOCK server pretends the speech service is down
+const failQ = () => FAIL ? { fail: 1 } : {};
+const DOWN_HELP = 'This is a problem with the speech scoring service, not with your answers. Usually its monthly limit has been reached, or it is down for a moment.';
+async function speechOk() {
+  try { return !!(await api('/api/health?' + new URLSearchParams(failQ()))).speech; } catch (e) { return false; }
+}
 async function assessBlob(blob, ref) {
-  try { return await api('/api/assess?' + new URLSearchParams(ref ? { ref } : {}), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: blob }); }
-  catch (e) { return { error: e.message || String(e.code || e), transcript: '', scores: null, words: [] }; }
+  try { return await api('/api/assess?' + new URLSearchParams({ ...(ref ? { ref } : {}), ...failQ() }), { method: 'POST', headers: { 'content-type': 'audio/wav' }, body: blob }); }
+  catch (e) {
+    const down = e.code !== 'passcode' && (!(+e.code) || +e.code >= 500); // no answer, or the server/Azure failed
+    return { error: e.message || String(e.code || e), down, transcript: '', scores: null, words: [] };
+  }
+}
+/** Score in the background; remember if the service failed so the test can pause. */
+function track(it) { it.assessP = assessItem(it).then(a => { it.as = a; if (a.down && RUN) RUN.down = true; return a; }); }
+/** Two-button screen: Next (main) or the other button. Resolves 'ok' or 'alt'. */
+function choose(html, okLabel, altLabel) {
+  card(html); const b = $('#dBtns'); b.innerHTML = '';
+  const alt = document.createElement('button'); alt.className = 'btn'; alt.textContent = altLabel;
+  b.append(alt, NEXT); NEXT.textContent = okLabel; armNext();
+  return new Promise(res => { alt.onclick = () => res('alt'); newCur().p.then(() => res('ok')); });
+}
+/** When speech scoring is down, explain and offer Try again. true = carry on, false = stop. */
+async function speechGate(start) {
+  if (start && await speechOk()) return true;
+  for (let tries = 0; ; tries++) {
+    $('#dItem').textContent = 'Speech scoring';
+    const c = await choose(`<h2>${start ? "Speech scoring isn't available right now" : 'Speech scoring has stopped working'}</h2>
+      <p>${start ? 'Your answers could be recorded but not marked, so it is better to wait before you start.' : 'The test is paused. Your answers so far are kept, and they will be marked when the service works again.'}</p>
+      <p>${DOWN_HELP}</p><p>Wait a few minutes, then click <b>Try again</b>.</p>
+      ${tries ? '<div class="fallback">Still not working. Please try again a bit later.</div>' : ''}<div id="sgOut"></div>`, 'Try again', start ? 'Close' : 'Stop test');
+    resetBtns();
+    if (c === 'alt' || !RUN || RUN.quit) return false;
+    $('#sgOut').innerHTML = '<div class="fallback">Checking…</div>';
+    if (await speechOk()) return true;
+  }
 }
 const assessItem = it => (it.resp && it.resp.blob) ? assessBlob(it.resp.blob, it.t === 'rs' ? it.text : '') : Promise.resolve({ transcript: '', scores: null, words: [], empty: true });
 const pack = it => {
@@ -290,7 +324,8 @@ const pack = it => {
 };
 async function markItems(items, priorities) {
   const todo = items.filter(x => x.as.transcript);
-  items.filter(x => !x.as.transcript).forEach(x => { x.mk = { score: 0, feedback: x.as.error ? 'This answer could not be checked: ' + x.as.error : 'No answer was recorded.', fix: 'Start speaking straight after the beep.' }; });
+  items.filter(x => x.as.down).forEach(x => { x.mk = { score: null, feedback: 'This answer could not be scored because speech scoring was not available.', fix: '' }; });
+  items.filter(x => !x.as.transcript && !x.as.down).forEach(x => { x.mk = { score: 0, feedback: x.as.error ? 'This answer could not be checked: ' + x.as.error : 'No answer was recorded.', fix: 'Start speaking straight after the beep.' }; });
   if (!todo.length) return [];
   const o = await api('/api/mark', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: todo.map(pack), priorities }) });
   const map = Object.fromEntries(o.items.map(x => [x.id, x]));
@@ -301,6 +336,7 @@ async function markItems(items, priorities) {
 function combine(it) {
   const p = it.as && it.as.scores, speech = p ? avg([p.accuracy, p.fluency, p.prosody]) : null;
   let content = null;
+  if (it.as && it.as.down) { it.content = null; it.speech = null; it.score = null; return; }
   if (!it.as || !it.as.transcript) { it.content = 0; it.speech = null; it.score = 0; return; }
   if (it.t === 'rs') { const r = scoreRS(it.text, it.as.transcript); it.diff = r.diff; content = r.score; }
   else content = it.mk ? it.mk.score : null;
@@ -377,13 +413,18 @@ async function run(m, mode, only) {
   }
   try {
     if (mode === 'check') { await equipmentCheck('Done'); }
-    if (mode === 'words') await wordPractice(WORDS);
+    if (mode !== 'check' && !(await speechGate(true))) RUN.quit = true; // checks first; only shows a screen if it's down
+    if (mode === 'words' && !RUN.quit) await wordPractice(WORDS);
     RUN.items.filter(x => x.t === 'di').forEach(x => warmPhoto(x.photo)); // fetch this run's photos early
     if (mode === 'mock') await preTest();
     let lastT = null;
     for (let k = 0; k < RUN.items.length; k++) {
       const it = RUN.items[k];
       if (RUN.quit) break;
+      if (RUN.down) {
+        if (!(await speechGate(false))) { RUN.quit = true; break; }
+        RUN.down = false; RUN.items.filter(x => x.as && x.as.down).forEach(track);
+      }
       if (mode === 'mock' && it.t !== lastT) { await sectionIntro(it.t, RUN.items.filter(x => x.t === it.t).length); if (RUN.quit) break; }
       lastT = it.t;
       while (true) {
@@ -391,7 +432,7 @@ async function run(m, mode, only) {
         try { resp = await runItem(it, RUN.items[k + 1]); } catch (e) { if (e !== SKIP) throw e; resp = { blob: null, ms: 0, reason: 'skipped' }; }
         if (RUN.quit) break;
         it.resp = resp || { blob: null, ms: 0 };
-        it.assessP = assessItem(it); // scored in the background while the test goes on
+        track(it); // scored in the background while the test goes on
         if (mode === 'mock') { if (!RUN.quit) { const s = statusBox('Completed'); s.querySelector('i').style.width = '100%'; await waitNext(); } break; } // same screen however the answer ended
         const a = await practiceFeedback(it); if (a !== 'again' || RUN.quit) break;
       }
@@ -414,19 +455,23 @@ async function results(R) {
   el.innerHTML = `<section class="band verdict"><div class="wrap"><h1 style="font-size:32px">${mockName(R.m)}: marking your answers…</h1><p>Scoring pronunciation and content. This usually takes under a minute.</p></div></section>`;
   const I = R.items;
   await Promise.all(I.map(async it => { it.as = await it.assessP; }));
+  const redo = I.filter(x => x.as.down);
+  if (redo.length && await speechOk()) { redo.forEach(track); await Promise.all(redo.map(x => x.assessP)); }
+  const lost = I.filter(x => x.as.down).length;
   let pri = [], markErr = '';
   try { pri = await markItems(I.filter(x => x.t !== 'rs'), true); } catch (e) { markErr = e.message || String(e.code); }
   I.forEach(combine);
   const sc = {}; ['rs', 'di', 'rt', 'la'].forEach(t => { sc[t] = avg(I.filter(x => x.t === t).map(x => x.score)); });
-  const overall = avg(Object.values(sc)); const [vt, vc] = verdict(sc);
+  const overall = lost ? null : avg(Object.values(sc)); const [vt, vc] = lost ? ['Not marked', 'f'] : verdict(sc);
   const scored = I.filter(x => x.as && x.as.scores);
   const pron = { accuracy: avg(scored.map(x => x.as.scores.accuracy)), fluency: avg(scored.map(x => x.as.scores.fluency)), prosody: avg(scored.map(x => x.as.scores.prosody)) };
   const bad = {}; I.forEach(x => (x.as.words || []).forEach(w => { if (w.err === 'Mispronunciation' || (w.err === 'None' && w.acc < 60)) { const k = w.w.toLowerCase(); bad[k] = (bad[k] || 0) + 1; } }));
   const badWords = Object.entries(bad).sort((a, b) => b[1] - a[1]).slice(0, 14).map(x => x[0]);
   const att = { at: Date.now(), mock: R.m === 'mix' ? 'Mixed' : R.m + 1, sc, overall, verdict: vt, pri, pron, badWords, mins: Math.round((Date.now() - R.t0) / 60000) };
-  saveAttempt(att);
+  if (!lost) saveAttempt(att); // a half-marked mock would spoil the progress chart
   el.innerHTML = `<section class="band verdict"><div class="wrap vgrid">
     <div><p style="margin:0 0 6px;opacity:.9">${mockName(R.m)}, ${att.mins} min</p><div class="big">${vt}</div><p style="margin:10px 0 0;font-size:20px">Overall estimate <b>${overall ?? '–'}</b> / 100</p>
+      ${lost ? `<p style="margin:10px 0 0;font-size:17px">Speech scoring stopped working, so ${lost} answer${lost > 1 ? 's' : ''} could not be marked. This result was <b>not saved</b> to your progress. Please take this mock again later.</p>` : ''}
       <p class="small" style="color:#fff;opacity:.85">This is an estimate. The real test is marked pass or fail by Pearson's own system.${markErr ? ' Content marking failed this time (' + esc(markErr) + '), so those scores use pronunciation only.' : ''}</p></div>
     <div class="bars">${['rs', 'di', 'rt', 'la'].map(t => `<div class="bar"><div class="h"><span>${SEC[t]}</span><span>${sc[t] ?? 'Not scored'}</span></div><div class="tr"><i style="width:${sc[t] || 0}%"></i></div></div>`).join('')}</div>
   </div></section>
@@ -515,7 +560,7 @@ async function wordPractice(words) {
         const heard = a.transcript && !new RegExp(`\\b${w.replace(/[^a-z']/gi, '')}\\b`, 'i').test(a.transcript) ? ` We heard: “${esc(a.transcript)}”.` : '';
         const s = st[w] = st[w] || { n: 0, best: 0 }; s.n++; if (v != null) s.best = Math.max(s.best, v);
         let msg;
-        if (v == null) msg = `We recorded you, but scoring isn't working right now${a.error ? ` (${esc(a.error)})` : ''}.`;
+        if (v == null) msg = a.down ? `We recorded you, but speech scoring isn't available right now. ${DOWN_HELP}` : `We recorded you, but scoring isn't working right now${a.error ? ` (${esc(a.error)})` : ''}.`;
         else if (v >= WORD_OK) { if (!s.okAt) good++; s.okAt = Date.now(); msg = `<b>Well said: ${v}.</b> This word is off your list.`; }
         else if (v >= 60) msg = `<b>Nearly: ${v}.</b> Listen again and try once more.${heard}`;
         else msg = `<b>Keep practising: ${v}.</b> Listen again, say it slowly, then try again.${heard}`;
@@ -668,5 +713,5 @@ async function boot() {
   chips(); loadHist();
 }
 renderHist([]); labelTables(); boot();
-window.__b1 = { buildItems, combine, scoreRS, showPhoto }; // for tests
+window.__b1 = { buildItems, combine, scoreRS, showPhoto, failSpeech: v => { FAIL = !!v; } }; // for tests
 })();
