@@ -99,6 +99,15 @@ async def main():
         await pg.click('#bQuit'); await pg.click('#dlgLeave'); await pg.wait_for_timeout(500)
         assert await pg.is_hidden('#drv'), 'driver should close after leaving'
 
+        # 4c2. Life in the UK handbook: linked from the top bar, served as a static page with its pictures
+        assert await pg.get_attribute('#navLitu', 'href') == '/life-in-the-uk/'
+        hb = await ctx.new_page()
+        await hb.goto(BASE + '/life-in-the-uk/')
+        assert 'Life in the UK' in await hb.title(), await hb.title()
+        broken = await hb.evaluate("Promise.all([...document.images].filter(i => i.getAttribute('src') && i.getAttribute('src').startsWith('img/')).map(i => fetch(i.src).then(r => r.ok ? null : i.getAttribute('src'))))")
+        assert not [b for b in broken if b], broken
+        await hb.close()
+
         # 4d. speech service down: explained before starting, and a pause with Try again mid-practice
         await pg.evaluate("window.__b1.failSpeech(true)")
         await pg.click('[data-t=rs]')
