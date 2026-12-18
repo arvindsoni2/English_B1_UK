@@ -7,6 +7,15 @@ tests (plus a mixed mock drawn from all twenty-five), a guided home dashboard wi
 Independent practice tool. Not affiliated with Pearson. All questions are original. Describe Image photos are from
 [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license); each photo is credited in the review screens. The charts are drawn for this simulator (`tools/make_charts.py`).
 
+## Life in the UK handbook
+
+The site also hosts a study guide for the **Life in the UK Test**, the other test for settlement and British citizenship,
+at [`/life-in-the-uk/`](public/life-in-the-uk/index.html). There is a link to it in the top bar. It has ten "floors" and 58 chapters built on the
+official handbook *Life in the United Kingdom: A Guide for New Residents* (3rd edition). There are maps, timelines,
+flip cards, memory tricks, a quiz and a practice bank on each floor, a revision kit, a search box (press /) and a timed 24-question
+mock test. It is a single self-contained page; its pictures come from Wikimedia Commons, with the author and licence
+under each one. It was moved here from the [arvindsoni2/Learning](https://github.com/arvindsoni2/Learning) repository.
+
 - What and why: [docs/PRD.md](docs/PRD.md)
 - How it works: [docs/architecture.md](docs/architecture.md)
 
